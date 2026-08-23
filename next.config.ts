@@ -25,7 +25,9 @@ function getCspConnectSrc(): string {
     "font-src 'self'",
   ];
   if (origin) {
-    parts.push(`connect-src 'self' ${origin} ${wsProtocol}://${wsHost} ${PUTER_ORIGIN}`);
+    parts.push(
+      `connect-src 'self' ${origin} ${wsProtocol}://${wsHost} ${PUTER_ORIGIN}`,
+    );
   } else {
     parts.push(`connect-src 'self' ${PUTER_ORIGIN}`);
   }

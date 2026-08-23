@@ -44,7 +44,7 @@ export default function ChatLayout() {
   } = useAppSelector((state) => state.chat);
 
   const generalChats = useMemo(
-    () => chats.filter((chat) => !chat.assistantId),
+    () => chats.filter((chat) => !chat.assistantId && !chat.chatbotId),
     [chats],
   );
 
