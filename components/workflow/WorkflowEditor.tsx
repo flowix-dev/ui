@@ -42,6 +42,7 @@ interface WorkflowEditorProps {
   initialNodes: WorkflowNode[];
   initialEdges: WorkflowEdge[];
   parentWorkflowId?: string;
+  onWorkflowUpdated?: () => void;
   onRegisterSave?: (save: () => void) => void;
   onSave: (nodes: WorkflowNode[], edges: WorkflowEdge[]) => void;
   onRun: (
@@ -682,6 +683,7 @@ function EditorInner({
   onSave,
   onRun,
   saving,
+  onWorkflowUpdated,
 }: WorkflowEditorProps) {
   const router = useRouter();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -890,6 +892,24 @@ function EditorInner({
       .then(({ data }) => setAssistants(data.assistants ?? []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const inputs: Record<string, Record<string, unknown>> = {};
+    for (const n of initialNodes) {
+      inputs[String(n.id)] = { ...(n.inputs || {}) };
+    }
+    setNodeInputs(inputs);
+  }, [initialNodes]);
+
+  const prevInitialNodesRef = useRef<string>("");
+  useEffect(() => {
+    const key = JSON.stringify(initialNodes) + JSON.stringify(initialEdges);
+    if (prevInitialNodesRef.current && prevInitialNodesRef.current !== key) {
+      setNodes(rfNodes);
+      setEdges(rfEdges);
+    }
+    prevInitialNodesRef.current = key;
+  }, [initialNodes, initialEdges]);
 
   useEffect(() => {
     const nodeExecutions = currentExecution?.nodeExecutions;
@@ -1421,7 +1441,7 @@ function EditorInner({
           </div>
         </div>
 
-        <div className="flex-1 flex">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <div
             key={workflowId}
             ref={reactFlowWrapper}
@@ -1462,6 +1482,7 @@ function EditorInner({
             workflowId={workflowId}
             open={chatOpen}
             onClose={() => setChatOpen(false)}
+            onWorkflowUpdated={onWorkflowUpdated}
           />
         </div>
       </div>

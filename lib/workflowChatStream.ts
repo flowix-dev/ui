@@ -59,31 +59,42 @@ export function streamWorkflowChat(
       const decoder = new TextDecoder();
       let buffer = "";
 
+      const dispatchEvent = (block: string) => {
+        let eventType = "message";
+        let data = "";
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) {
+            eventType = line.slice(6).trim();
+          } else if (line.startsWith("data:")) {
+            const val = line.slice(5).trim();
+            data = data ? `${data}\n${val}` : val;
+          }
+        }
+        if (!data) return;
+        try {
+          const parsed = JSON.parse(data);
+          if (!cancelled) {
+            onEvent({ type: eventType, data: parsed });
+          }
+        } catch {
+          // skip invalid JSON
+        }
+      };
+
       while (true) {
         const { done, value } = await reader.read();
         if (done || cancelled) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() ?? "";
 
-        let eventType = "";
-        for (const line of lines) {
-          if (line.startsWith("event: ")) {
-            eventType = line.slice(7);
-          } else if (line.startsWith("data: ")) {
-            const data = line.slice(6);
-            try {
-              const parsed = JSON.parse(data);
-              if (!cancelled) {
-                onEvent({ type: eventType || "unknown", data: parsed });
-              }
-            } catch {
-              // skip invalid JSON
-            }
-          }
+        for (const block of blocks) {
+          if (block.trim()) dispatchEvent(block);
         }
       }
+
+      if (buffer.trim()) dispatchEvent(buffer);
     } catch (error) {
       if (!cancelled && error instanceof Error && error.name !== "AbortError") {
         onError?.(error);

@@ -106,6 +106,7 @@ export default function WorkflowEditorPage() {
             onSave={handleSave}
             onRun={handleRun}
             saving={saving}
+            onWorkflowUpdated={() => dispatch(fetchWorkflow(wf._id))}
           />
         </div>
       </div>

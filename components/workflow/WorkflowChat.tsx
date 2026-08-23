@@ -19,6 +19,7 @@ interface WorkflowChatProps {
   open: boolean;
   onClose: () => void;
   onWorkflowSwitched?: (newWorkflowId: string) => void;
+  onWorkflowUpdated?: () => void;
 }
 
 export default function WorkflowChat({
@@ -26,6 +27,7 @@ export default function WorkflowChat({
   open,
   onClose,
   onWorkflowSwitched,
+  onWorkflowUpdated,
 }: WorkflowChatProps) {
   const [workflowId, setWorkflowId] = useState(initialWorkflowId);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -135,13 +137,17 @@ export default function WorkflowChat({
             onWorkflowSwitched?.(newId);
             break;
           }
+          case "workflow.updated": {
+            onWorkflowUpdated?.();
+            break;
+          }
         }
       },
       () => {
         setSending(false);
       },
     );
-  }, [input, sending, workflowId, onWorkflowSwitched]);
+  }, [input, sending, workflowId, onWorkflowSwitched, onWorkflowUpdated]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -156,7 +162,7 @@ export default function WorkflowChat({
   if (!open) return null;
 
   return (
-    <div className="flex h-full w-80 shrink-0 flex-col border-l border-hairline-strong bg-canvas-soft">
+    <div className="flex h-full min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l border-hairline-strong bg-canvas-soft">
       <div className="flex items-center justify-between border-b border-hairline-strong px-4 py-2">
         <h3 className="text-display text-sm font-semibold text-ink">
           Asistente
@@ -177,7 +183,7 @@ export default function WorkflowChat({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 scroll-smooth">
         {messages.length === 0 && !sending && (
           <div className="flex h-full items-center justify-center text-center text-sm text-muted">
             Pedile al asistente que cree o modifique tu workflow

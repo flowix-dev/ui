@@ -208,9 +208,11 @@ export default function ExecutionSidebar({
         ) : (
           nodes.map((node) => {
             const status = nodeStatuses[node.id] || "pending";
-            const exec = currentExecution?.nodeExecutions?.find(
-              (e) => e.nodeId === node.id,
-            );
+            const execs =
+              currentExecution?.nodeExecutions?.filter(
+                (e) => e.nodeId === node.id,
+              ) ?? [];
+            const exec = execs[execs.length - 1];
             const isExpanded = !!expanded[node.id];
             const error = exec?.error;
             return (
@@ -248,24 +250,41 @@ export default function ExecutionSidebar({
                 </button>
 
                 {isExpanded && (
-                  <div className="space-y-2 px-4 pb-3">
-                    {error && (
-                      <p className="break-words text-xs text-semantic-error">
-                        {error}
-                      </p>
+                  <div className="space-y-3 px-4 pb-3">
+                    {execs.length === 0 ? (
+                      <p className="text-xs text-muted">Sin ejecuciones</p>
+                    ) : (
+                      execs.map((e, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded border border-hairline bg-canvas-soft p-2"
+                        >
+                          <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
+                            Iteración {idx + 1} — {e.status}
+                            {e.duration != null
+                              ? ` · ${(e.duration / 1000).toFixed(2)}s`
+                              : ""}
+                          </p>
+                          {e.error && (
+                            <p className="mb-1 break-words text-xs text-semantic-error">
+                              {e.error}
+                            </p>
+                          )}
+                          <div className="mb-1">
+                            <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
+                              Entradas
+                            </p>
+                            <JsonBlock data={e.inputData} />
+                          </div>
+                          <div>
+                            <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
+                              Salidas
+                            </p>
+                            <JsonBlock data={e.outputData} />
+                          </div>
+                        </div>
+                      ))
                     )}
-                    <div>
-                      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
-                        Entradas
-                      </p>
-                      <JsonBlock data={exec?.inputData} />
-                    </div>
-                    <div>
-                      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
-                        Salidas
-                      </p>
-                      <JsonBlock data={exec?.outputData} />
-                    </div>
                   </div>
                 )}
               </div>
