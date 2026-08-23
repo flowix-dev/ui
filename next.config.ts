@@ -13,9 +13,10 @@ function getCspConnectSrc(): string {
     wsHost = "";
   }
   const wsProtocol = apiUrl.startsWith("https") ? "wss" : "ws";
+  const PUTER_ORIGIN = "https://js.puter.com";
   const scriptSrc = origin
-    ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${origin}`
-    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+    ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${origin} ${PUTER_ORIGIN}`
+    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${PUTER_ORIGIN}`;
   const parts = [
     "default-src 'self'",
     scriptSrc,
@@ -24,9 +25,9 @@ function getCspConnectSrc(): string {
     "font-src 'self'",
   ];
   if (origin) {
-    parts.push(`connect-src 'self' ${origin} ${wsProtocol}://${wsHost}`);
+    parts.push(`connect-src 'self' ${origin} ${wsProtocol}://${wsHost} ${PUTER_ORIGIN}`);
   } else {
-    parts.push("connect-src 'self'");
+    parts.push(`connect-src 'self' ${PUTER_ORIGIN}`);
   }
   parts.push("frame-ancestors 'none'");
   return parts.join("; ");
