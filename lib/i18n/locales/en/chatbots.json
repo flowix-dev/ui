@@ -1,0 +1,74 @@
+{
+  "chatbots": {
+    "list": {
+      "title": "Chatbots",
+      "new": "+ New chatbot",
+      "loading": "Loading…",
+      "empty": "No chatbots yet. Create one with its prompt, model, tools and widget settings to embed it on your page.",
+      "emptyCta": "Create your first chatbot",
+      "confirmDelete": "Delete \"{name}\"?",
+      "deleteError": "Could not delete the chatbot.",
+      "widgetColor": "Widget color",
+      "toolsCount": {
+        "one": "{count} tool",
+        "other": "{count} tools"
+      },
+      "filesCount": {
+        "one": "{count} file",
+        "other": "{count} files"
+      },
+      "acceptsFiles": "File upload",
+      "test": "Try it",
+      "code": "Code"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "E.g. Sales assistant",
+      "systemPrompt": "Initial prompt",
+      "systemPromptPlaceholder": "E.g. You are my store's sales assistant. Reply in a friendly tone and help solve questions.",
+      "model": "Model",
+      "welcomeMessage": "Welcome message",
+      "welcomeMessagePlaceholder": "E.g. Hi! How can I help you?",
+      "inputPlaceholder": "Input placeholder",
+      "defaultPlaceholder": "Type your message…",
+      "toolsSection": "Available tools (safe tools only)",
+      "toolsEmpty": "No safe tools available.",
+      "toolsLoad": "Load available tools",
+      "toolsHint": "Only safe tools that don't use your credentials or access internal data are shown.",
+      "allowFileUpload": "Allow file uploads in the conversation",
+      "filesTitle": "Knowledge files",
+      "filesHint": "Upload files the chatbot will use as a reference when answering.",
+      "domainsTitle": "Allowed domains (one per line)",
+      "domainsPlaceholder": "https://yourpage.com\nhttps://app.yourpage.com",
+      "domainsHint": "If left empty, the chatbot can be embedded on any domain.",
+      "primaryColor": "Primary color",
+      "position": "Widget position",
+      "positionRight": "Bottom right",
+      "positionLeft": "Bottom left",
+      "autoOpen": "Open automatically",
+      "poweredBy": "Show \"Powered by Flowix\"",
+      "uploadFile": "Upload file",
+      "saveChanges": "Save changes",
+      "create": "Create chatbot",
+      "saveError": "Could not save the chatbot.",
+      "uploadError": "Could not upload the file.",
+      "deleteError": "Could not delete the file."
+    },
+    "embed": {
+      "title": "Embed code",
+      "instructionsBefore": "Paste this snippet just before closing the",
+      "instructionsAfter": " of your page. The widget will load automatically.",
+      "publicToken": "Public token:",
+      "regenerateToken": "Regenerate token",
+      "confirmRegenerate": "Regenerating the token will stop the current snippet from working and you'll need to update it on your page. Continue?",
+      "regenerated": "Token regenerated. Update the snippet on your page.",
+      "regenerateError": "Could not regenerate the token",
+      "copyError": "Could not copy the snippet"
+    },
+    "detail": {
+      "back": "← Chatbots",
+      "fallbackName": "Chatbot",
+      "chatsList": "Chat list"
+    }
+  }
+}

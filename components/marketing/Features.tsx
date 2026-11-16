@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import SectionHeading from "./SectionHeading";
 import {
   WorkflowIcon,
@@ -12,44 +15,36 @@ import {
 interface Feature {
   id: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  title: string;
-  body: string;
 }
 
 const FEATURES: Feature[] = [
   {
     id: "workflows",
     icon: WorkflowIcon,
-    title: "Workflows de automatización",
-    body: "Diseñá flujos visuales que conectan disparadores, llamadas HTTP, IA y notificaciones, y ejecutalos en segundos.",
   },
   {
     id: "asistentes",
     icon: AssistantIcon,
-    title: "Asistentes",
-    body: "Creá asistentes con instrucciones y contexto propios para delegar tareas repetitivas y recuperar horas cada día.",
   },
   {
     id: "chatbots",
     icon: ChatbotIcon,
-    title: "Chatbots",
-    body: "Publicá chatbots que atienden a tus usuarios con el tono y el conocimiento de tu producto.",
   },
   {
     id: "modelos",
     icon: ChatIcon,
-    title: "Chat con modelos",
-    body: "Conversá directamente con los modelos más avanzados desde un mismo lugar, sin configuración compleja.",
   },
 ];
 
 export default function Features() {
+  const { t } = useI18n();
+
   return (
     <section id="features" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
       <SectionHeading
-        eyebrow="Qué podés crear"
-        title="Cuatro bloques, una sola mesa de trabajo"
-        description="Cada bloque se combina con los demás para resolver tareas reales de principio a fin."
+        eyebrow={t("marketing.features.eyebrow")}
+        title={t("marketing.features.title")}
+        description={t("marketing.features.description")}
       />
       <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((feature) => (
@@ -62,16 +57,16 @@ export default function Features() {
               <feature.icon className="h-4 w-4" />
             </span>
             <h3 className="text-display mt-5 text-[1.0625rem] text-ink">
-              {feature.title}
+              {t(`marketing.features.items.${feature.id}.title`)}
             </h3>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-body">
-              {feature.body}
+              {t(`marketing.features.items.${feature.id}.body`)}
             </p>
             <Link
               href="/register"
               className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
             >
-              Empezar
+              {t("marketing.features.cta")}
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </article>

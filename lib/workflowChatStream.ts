@@ -77,7 +77,7 @@ export function streamWorkflowChat(
             onEvent({ type: eventType, data: parsed });
           }
         } catch {
-          // skip invalid JSON
+          // ignore
         }
       };
 

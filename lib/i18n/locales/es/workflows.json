@@ -1,0 +1,80 @@
+{
+  "workflows": {
+    "list": {
+      "title": "Workflows",
+      "new": "+ Nuevo workflow",
+      "namePlaceholder": "Nombre del workflow…",
+      "loading": "Cargando…",
+      "empty": "Todavía no hay workflows",
+      "emptyCta": "Crear tu primer workflow",
+      "nodesCount": {
+        "one": "{count} nodo",
+        "other": "{count} nodos"
+      },
+      "edgesCount": {
+        "one": "{count} conexión",
+        "other": "{count} conexiones"
+      },
+      "updatedAt": "Actualizado el {date}",
+      "open": "Abrir",
+      "confirmDelete": "¿Eliminar este workflow?"
+    },
+    "page": {
+      "loading": "Cargando…",
+      "notFound": "Workflow no encontrado",
+      "backWorkflows": "← Workflows",
+      "backParent": "← Volver al workflow padre"
+    },
+    "categories": {
+      "utility": "Utilidades",
+      "math": "Matemáticas",
+      "actions": "Acciones",
+      "ai": "IA",
+      "email": "Email",
+      "data": "Datos",
+      "logic": "Lógica",
+      "files": "Archivos",
+      "notifications": "Notificaciones",
+      "integrations": "Integraciones",
+      "database": "Bases de datos",
+      "triggers": "Disparadores"
+    },
+    "editor": {
+      "nodes": "Nodos",
+      "searchNodes": "Buscar nodos…",
+      "noNodes": "No se encontraron nodos",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "run": "Correr",
+      "stop": "Detener",
+      "execution": "Ejecución",
+      "assistant": "Asistente",
+      "hint": "Arrastrá nodos · Conectá salidas → entradas",
+      "chooseFile": "Elegir archivo",
+      "connected": "conectado",
+      "connectProvider": "Conectar {provider}",
+      "connecting": "Conectando…",
+      "popupBlocked": "Permití las ventanas emergentes para conectar.",
+      "incompatibleTypes": "Tipos incompatibles: no se puede conectar {source} → {target}",
+      "fileUploadRequired": "Elegí un archivo en el nodo File Upload antes de ejecutar.",
+      "childWorkflowName": "Workflow hijo",
+      "childWorkflowError": "No se pudo crear el workflow hijo."
+    },
+    "execution": {
+      "title": "Ejecución",
+      "noNodes": "Sin nodos en el workflow",
+      "nodeFallback": "Nodo {id}",
+      "noExecutions": "Sin ejecuciones",
+      "iteration": "Iteración {index} — {status}",
+      "inputs": "Entradas",
+      "outputs": "Salidas"
+    },
+    "chat": {
+      "title": "Asistente",
+      "empty": "Pedile al asistente que cree o modifique tu workflow",
+      "placeholder": "Describí lo que querés hacer...",
+      "args": "Args:",
+      "output": "Output:"
+    }
+  }
+}

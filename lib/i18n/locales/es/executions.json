@@ -1,0 +1,43 @@
+{
+  "executions": {
+    "list": {
+      "title": "Historial de ejecuciones",
+      "loading": "Cargando…",
+      "empty": "No hay ejecuciones todavía.",
+      "table": {
+        "workflow": "Workflow",
+        "status": "Estado",
+        "start": "Inicio",
+        "duration": "Duración",
+        "trigger": "Disparo"
+      },
+      "pagination": {
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "page": "Página {current} de {total}"
+      }
+    },
+    "detail": {
+      "loading": "Cargando…",
+      "notFound": "Ejecución no encontrada",
+      "back": "← Volver",
+      "titleFallback": "Ejecución",
+      "started": "Inicio",
+      "duration": "Duración",
+      "trigger": "Disparo",
+      "nodes": "Nodos",
+      "nodeExecutions": "Ejecución de nodos",
+      "nodeFallback": "Nodo {id}",
+      "nodeId": "ID: {id}",
+      "startedAt": "Inicio:",
+      "showData": "Ver datos",
+      "input": "Entrada:",
+      "output": "Salida:"
+    },
+    "triggers": {
+      "manual": "Manual",
+      "scheduled": "Programada",
+      "webhook": "Webhook"
+    }
+  }
+}

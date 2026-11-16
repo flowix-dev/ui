@@ -6,10 +6,12 @@ import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import AssistantForm from "@/components/assistants/AssistantForm";
 import { assistantsApi, modelApi } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { Assistant, ChatModel } from "@/lib/types";
 
 export default function AssistantsPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [assistants, setAssistants] = useState<Assistant[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,14 +32,16 @@ export default function AssistantsPage() {
   }, []);
 
   const handleDelete = async (assistant: Assistant) => {
-    if (!confirm(`¿Eliminar "${assistant.name}"?`)) {
+    if (
+      !confirm(t("assistants.list.confirmDelete", { name: assistant.name }))
+    ) {
       return;
     }
     try {
       await assistantsApi.delete(assistant._id);
       refresh();
     } catch {
-      alert("No se pudo eliminar el asistente");
+      alert(t("assistants.list.deleteError"));
     }
   };
 
@@ -49,7 +53,9 @@ export default function AssistantsPage() {
       <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 sm:px-6 md:pb-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-display text-2xl text-ink">Asistentes</h1>
+            <h1 className="text-display text-2xl text-ink">
+              {t("assistants.list.title")}
+            </h1>
             <div className="mt-3 w-16 flow-line" aria-hidden="true" />
           </div>
           <button
@@ -59,7 +65,7 @@ export default function AssistantsPage() {
             }}
             className="btn-primary"
           >
-            + Nuevo asistente
+            {t("assistants.list.new")}
           </button>
         </div>
 
@@ -82,13 +88,14 @@ export default function AssistantsPage() {
         )}
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-muted">Cargando…</div>
+          <div className="py-12 text-center text-sm text-muted">
+            {t("common.actions.loading")}
+          </div>
         ) : assistants.length === 0 ? (
           !showForm && (
             <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">
               <p className="mb-4 text-sm text-body">
-                Todavía no hay asistentes. Creá uno con su prompt, modelo y
-                archivos de conocimiento.
+                {t("assistants.list.empty")}
               </p>
               <button
                 onClick={() => {
@@ -97,7 +104,7 @@ export default function AssistantsPage() {
                 }}
                 className="btn-primary"
               >
-                Crear tu primer asistente
+                {t("assistants.list.emptyCta")}
               </button>
             </div>
           )
@@ -119,8 +126,12 @@ export default function AssistantsPage() {
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
                   <span className="badge-pill">{assistant.model}</span>
                   <span className="badge-pill">
-                    {assistant.files.length} archivo
-                    {assistant.files.length !== 1 ? "s" : ""}
+                    {t(
+                      assistant.files.length === 1
+                        ? "assistants.list.files.one"
+                        : "assistants.list.files.other",
+                      { count: assistant.files.length },
+                    )}
                   </span>
                 </div>
                 <div className="mt-4 flex items-center gap-3 border-t border-hairline pt-3">
@@ -128,7 +139,7 @@ export default function AssistantsPage() {
                     onClick={() => router.push(`/assistants/${assistant._id}`)}
                     className="btn-primary"
                   >
-                    Chatear
+                    {t("assistants.list.chat")}
                   </button>
                   <button
                     onClick={() => {
@@ -137,13 +148,13 @@ export default function AssistantsPage() {
                     }}
                     className="btn-secondary"
                   >
-                    Editar
+                    {t("common.actions.edit")}
                   </button>
                   <button
                     onClick={() => handleDelete(assistant)}
                     className="ml-auto text-sm text-semantic-error hover:underline cursor-pointer"
                   >
-                    Eliminar
+                    {t("common.actions.delete")}
                   </button>
                 </div>
               </div>

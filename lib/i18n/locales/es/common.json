@@ -1,0 +1,67 @@
+{
+  "common": {
+    "appName": "Flowix",
+    "meta": {
+      "title": "Flowix — Automatización, asistentes y chat con IA",
+      "description": "Crea workflows de automatización, asistentes y chatbots, y chatea con los modelos más avanzados desde una sola plataforma."
+    },
+    "actions": {
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "create": "Crear",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "remove": "Quitar",
+      "close": "Cerrar",
+      "back": "Volver",
+      "loading": "Cargando…",
+      "search": "Buscar",
+      "confirm": "Confirmar",
+      "send": "Enviar",
+      "copy": "Copiar",
+      "copied": "¡Copiado!",
+      "upload": "Subir",
+      "uploading": "Subiendo…",
+      "connect": "Conectar",
+      "connecting": "Conectando…",
+      "connected": "Conectado",
+      "notConnected": "No conectado",
+      "regenerate": "Regenerar",
+      "regenerating": "Regenerando…"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "running": "En ejecución",
+      "completed": "Completada",
+      "failed": "Fallida",
+      "cancelled": "Cancelada",
+      "skipped": "Omitida",
+      "idle": "Inactiva"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Intentá de nuevo.",
+      "connectionLost": "La conexión con el servidor se interrumpió.",
+      "puterUnavailable": "Puter no está disponible.",
+      "copy": "No se pudo copiar al portapapeles.",
+      "upload": "No se pudo subir el archivo.",
+      "delete": "No se pudo eliminar.",
+      "save": "No se pudo guardar."
+    },
+    "statusLabels": {
+      "completed": "Completada",
+      "failed": "Fallida",
+      "running": "En ejecución",
+      "pending": "Pendiente",
+      "cancelled": "Cancelada",
+      "skipped": "Omitida",
+      "idle": "Inactiva"
+    },
+    "puter": {
+      "usageTitle": "Créditos",
+      "usageBody": "Tu saldo y consumo se ven en tu cuenta de Puter.",
+      "viewUsage": "Ver en Puter",
+      "badgeTitle": "Ver uso en Puter"
+    }
+  }
+}

@@ -21,7 +21,7 @@ import ReactFlow, {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { useRouter } from "next/navigation";
-import { WorkflowNode, WorkflowEdge } from "@/lib/types";
+import { WorkflowNode, WorkflowEdge, LocalizedText } from "@/lib/types";
 import api, {
   nodeDefinitionsApi,
   workflowCrudApi,
@@ -29,6 +29,7 @@ import api, {
   assistantsApi,
 } from "@/lib/api";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   fetchExecution,
   setExecutionRunning,
@@ -62,13 +63,15 @@ type PortDef = {
   options?: SelectOption[];
   required?: boolean;
   defaultValue?: unknown;
-  description?: string;
+  description?: LocalizedText;
 };
 
 type NodeDef = {
   _id: string;
   fnKey: string;
   name: string;
+  title?: LocalizedText;
+  description?: LocalizedText;
   category: string;
   inputs: PortDef[];
   outputs: PortDef[];
@@ -184,7 +187,7 @@ function parseSwitchCases(raw: unknown): unknown[] {
         return parsed;
       }
     } catch {
-      /* fall through to CSV parsing */
+      // ignore
     }
   }
   return parseCaseList(trimmed);
@@ -199,6 +202,7 @@ function CredentialsButton({
   value?: unknown;
   onChange?: (v: string) => void;
 }) {
+  const { t } = useI18n();
   const [connected, setConnected] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -228,7 +232,7 @@ function CredentialsButton({
       const { data } = await api.get(`/credentials/${provider}/auth`);
       const popup = window.open(data.url, "_blank", "width=620,height=720");
       if (!popup) {
-        alert("Permití las ventanas emergentes para conectar.");
+        alert(t("workflows.editor.popupBlocked"));
         return;
       }
       const timer = setInterval(async () => {
@@ -242,7 +246,7 @@ function CredentialsButton({
             if (onChange) onChange(provider);
           }
         } catch {
-          /* keep polling */
+          // ignore
         }
       }, 2000);
       const closeCheck = setInterval(() => {
@@ -254,7 +258,9 @@ function CredentialsButton({
         }
       }, 1000);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "No se pudo conectar");
+      alert(
+        error instanceof Error ? error.message : t("common.errors.generic"),
+      );
       setBusy(false);
     }
   };
@@ -263,9 +269,9 @@ function CredentialsButton({
     return (
       <span
         className="block truncate rounded-md border border-hairline-strong bg-canvas-soft px-2 py-1 text-xs font-medium text-ink"
-        title={email ?? "Conectado"}
+        title={email ?? t("common.actions.connected")}
       >
-        ✓ {email ?? "Conectado"}
+        ✓ {email ?? t("common.actions.connected")}
       </span>
     );
   }
@@ -277,7 +283,9 @@ function CredentialsButton({
       disabled={busy}
       className="w-full cursor-pointer rounded-md border border-dashed border-hairline-strong bg-canvas-soft px-2 py-1 text-xs font-medium text-body transition hover:border-primary/50 hover:bg-surface-strong"
     >
-      {busy ? "Conectando…" : `Conectar ${provider}`}
+      {busy
+        ? t("workflows.editor.connecting")
+        : t("workflows.editor.connectProvider", { provider })}
     </button>
   );
 }
@@ -347,6 +355,7 @@ function renderWidget(
 }
 
 function WorkflowNodeComponent({ data, selected }: NodeProps) {
+  const { t, localized } = useI18n();
   const label = data.label as string;
   const nodeDef = data.nodeDef as NodeDef | undefined;
   const fnKey = data.fnKey as string;
@@ -435,7 +444,7 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
     if (fnKey !== "switch") return [];
     return parseSwitchCases(inputValues.cases);
   }, [fnKey, inputValues.cases]);
-  const outputPorts = useMemo(() => {
+  const outputPorts = useMemo<PortDef[]>(() => {
     if (fnKey === "switch") {
       return [
         ...switchCases.map((_, i) => ({ key: `case${i + 1}`, type: "any" })),
@@ -547,7 +556,12 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
         selected ? "border-primary" : "border-hairline-strong"
       }`}
     >
-      <div className="mb-2 text-sm font-semibold text-ink">{label}</div>
+      <div
+        className="mb-2 text-sm font-semibold text-ink"
+        title={localized(nodeDef?.description)}
+      >
+        {label}
+      </div>
 
       {effectiveInputPorts.length > 0 && (
         <div className="mb-2 space-y-1">
@@ -568,7 +582,7 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
                     </svg>
                     <span className="text-xs font-medium text-body">
-                      {uploadedFileName || "Elegir archivo"}
+                      {uploadedFileName || t("workflows.editor.chooseFile")}
                     </span>
                     <input
                       type="file"
@@ -618,14 +632,17 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="truncate text-[10px] text-muted">
+                    <span
+                      className="truncate text-[10px] text-muted"
+                      title={localized(port.description)}
+                    >
                       {port.key}
                     </span>
                     <TypeBadge type={port.type} />
                   </div>
                   {isConnected ? (
                     <span className="text-[10px] text-semantic-success">
-                      connected
+                      {t("workflows.editor.connected")}
                     </span>
                   ) : (
                     renderWidget(port, inputValues[port.key], (value) =>
@@ -647,7 +664,12 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
               className="relative flex items-center justify-end gap-2"
             >
               <div className="flex items-center gap-1">
-                <span className="text-xs text-body">{port.key}</span>
+                <span
+                  className="text-xs text-body"
+                  title={localized(port.description)}
+                >
+                  {port.key}
+                </span>
                 <TypeBadge type={port.type} />
               </div>
               <Handle
@@ -686,6 +708,7 @@ function EditorInner({
   onWorkflowUpdated,
 }: WorkflowEditorProps) {
   const router = useRouter();
+  const { t, localized } = useI18n();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useReactFlow();
   const [nodeDefs, setNodeDefs] = useState<NodeDef[]>([]);
@@ -761,6 +784,15 @@ function EditorInner({
     return [...set].sort();
   }, [visibleNodeDefs]);
 
+  const categoryLabel = useCallback(
+    (category: string) => {
+      const key = `workflows.categories.${category}`;
+      const value = t(key);
+      return value === key ? category : value;
+    },
+    [t],
+  );
+
   const filteredByCategory = useCallback(
     (category: string) => {
       const query = nodeSearch.trim().toLowerCase();
@@ -769,6 +801,8 @@ function EditorInner({
           def.category === category &&
           (query === "" ||
             def.name.toLowerCase().includes(query) ||
+            (def.title?.en ?? "").toLowerCase().includes(query) ||
+            (def.title?.es ?? "").toLowerCase().includes(query) ||
             def.fnKey.toLowerCase().includes(query)),
       );
     },
@@ -816,7 +850,11 @@ function EditorInner({
           type: "workflow",
           position: { x: n.x, y: n.y },
           data: {
-            label: n.name || def?.name || `Node ${n.id}`,
+            label:
+              localized(def?.title) ||
+              def?.name ||
+              n.name ||
+              t("workflows.execution.nodeFallback", { id: n.id }),
             fnKey: def?.fnKey || n.nodeDefinitionId,
             nodeDefinitionId: n.nodeDefinitionId,
             nodeId: n.id,
@@ -849,6 +887,8 @@ function EditorInner({
       nodeFiles,
       modelOptions,
       assistantOptions,
+      localized,
+      t,
     ],
   );
 
@@ -1035,7 +1075,10 @@ function EditorInner({
       );
       if (!isTypeCompatible(sourceType, targetType)) {
         alert(
-          `Tipos incompatibles: no se puede conectar ${sourceType ?? "?"} → ${targetType ?? "?"}`,
+          t("workflows.editor.incompatibleTypes", {
+            source: sourceType ?? "?",
+            target: targetType ?? "?",
+          }),
         );
         return;
       }
@@ -1057,7 +1100,7 @@ function EditorInner({
         );
       });
     },
-    [setEdges, getPortType],
+    [setEdges, getPortType, t],
   );
 
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -1109,7 +1152,11 @@ function EditorInner({
           type: "workflow",
           position: { x: position.x, y: position.y },
           data: {
-            label: def?.name ?? dragData?.defName ?? "Node",
+            label:
+              localized(def?.title) ||
+              def?.name ||
+              dragData?.defName ||
+              t("workflows.execution.nodeFallback", { id: newId }),
             fnKey: def?.fnKey ?? dragData?.fnKey ?? "",
             nodeDefinitionId: def?._id ?? defId,
             nodeId: newId,
@@ -1145,6 +1192,8 @@ function EditorInner({
       setNodeInputs,
       modelOptions,
       assistantOptions,
+      localized,
+      t,
     ],
   );
 
@@ -1239,7 +1288,7 @@ function EditorInner({
         }
         try {
           const { data } = await workflowCrudApi.create(
-            `Workflow hijo`,
+            t("workflows.editor.childWorkflowName"),
             parentWorkflowId || workflowId,
           );
           const childId = data.workflow._id;
@@ -1260,7 +1309,7 @@ function EditorInner({
           alert(
             error instanceof Error
               ? error.message
-              : "No se pudo crear el workflow hijo",
+              : t("workflows.editor.childWorkflowError"),
           );
         }
       };
@@ -1274,6 +1323,7 @@ function EditorInner({
       router,
       buildSavedState,
       onSave,
+      t,
     ],
   );
 
@@ -1285,13 +1335,13 @@ function EditorInner({
           onWheel={(e) => e.stopPropagation()}
         >
           <h3 className="text-display mb-3 text-xs uppercase tracking-wide text-muted">
-            Nodos
+            {t("workflows.editor.nodes")}
           </h3>
           <input
             type="search"
             value={nodeSearch}
             onChange={(e) => setNodeSearch(e.target.value)}
-            placeholder="Buscar nodos…"
+            placeholder={t("workflows.editor.searchNodes")}
             className="mb-3 w-full rounded-md border border-hairline-strong bg-surface-card px-2.5 py-1.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           {categories.map((category) => {
@@ -1316,7 +1366,7 @@ function EditorInner({
                   }
                   className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted transition hover:text-ink"
                 >
-                  <span>{category}</span>
+                  <span>{categoryLabel(category)}</span>
                   <span className="flex items-center gap-1.5">
                     <span className="rounded bg-surface-strong px-1 font-mono text-[10px]">
                       {defs.length}
@@ -1336,7 +1386,7 @@ function EditorInner({
                         draggable
                         data-def-id={def._id}
                         data-fn-key={def.fnKey}
-                        data-def-name={def.name}
+                        data-def-name={localized(def.title) || def.name}
                         title={`${def.fnKey} ${def._id}`}
                         onDragStart={(e) => {
                           const el = e.currentTarget as HTMLElement;
@@ -1344,7 +1394,9 @@ function EditorInner({
                           const fnKey =
                             el.getAttribute("data-fn-key") ?? def.fnKey;
                           const name =
-                            el.getAttribute("data-def-name") ?? def.name;
+                            el.getAttribute("data-def-name") ??
+                            localized(def.title) ??
+                            def.name;
                           const payload = JSON.stringify({ defId: id, fnKey });
                           dragDataRef.current = {
                             fnKey,
@@ -1362,7 +1414,9 @@ function EditorInner({
                         }}
                         className="cursor-grab rounded-md border border-hairline-strong bg-surface-card p-3 text-sm transition hover:border-primary/50 hover:bg-surface-strong active:cursor-grabbing"
                       >
-                        <div className="font-medium text-ink">{def.name}</div>
+                        <div className="font-medium text-ink">
+                          {localized(def.title) || def.name}
+                        </div>
                         <div className="text-xs text-muted">{def.fnKey}</div>
                       </div>
                     ))}
@@ -1381,7 +1435,7 @@ function EditorInner({
             disabled={saving}
             className="btn-secondary disabled:opacity-50"
           >
-            {saving ? "Guardando…" : "Guardar"}
+            {saving ? t("workflows.editor.saving") : t("workflows.editor.save")}
           </button>
           <button
             onClick={() => {
@@ -1398,9 +1452,7 @@ function EditorInner({
                 );
                 const file = uploadNode ? nodeFiles[uploadNode.id] : undefined;
                 if (!file) {
-                  alert(
-                    "Elegí un archivo en el nodo File Upload antes de ejecutar.",
-                  );
+                  alert(t("workflows.editor.fileUploadRequired"));
                   return;
                 }
                 onRun(file, savedNodes, savedEdges);
@@ -1412,7 +1464,7 @@ function EditorInner({
             disabled={cancelling}
             className="btn-primary"
           >
-            {running ? "Detener" : "Correr"}
+            {running ? t("workflows.editor.stop") : t("workflows.editor.run")}
           </button>
           {running && (
             <button
@@ -1423,7 +1475,7 @@ function EditorInner({
                   : "border-hairline-strong bg-surface-card text-body hover:bg-surface-strong"
               }`}
             >
-              Ejecución
+              {t("workflows.editor.execution")}
             </button>
           )}
           <button
@@ -1434,10 +1486,10 @@ function EditorInner({
                 : "border-hairline-strong bg-surface-card text-body hover:bg-surface-strong"
             }`}
           >
-            Asistente
+            {t("workflows.editor.assistant")}
           </button>
           <div className="ml-auto text-xs text-muted">
-            Arrastrá nodos · Conectá salidas → entradas
+            {t("workflows.editor.hint")}
           </div>
         </div>
 

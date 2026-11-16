@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { connectPuter, getPuterUsername, isPuterConnected } from "@/lib/puter";
 
 const PUTER_BILLING_URL = "https://puter.com/dashboard#billing";
@@ -11,6 +12,7 @@ const PUTER_USAGE_URL = "https://puter.com/dashboard#usage";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [connected, setConnected] = useState(false);
   const [username, setUsername] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,9 +37,7 @@ export default function ProfilePage() {
       load();
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo conectar con Puter",
+        error instanceof Error ? error.message : t("profile.errors.connect"),
       );
     } finally {
       setBusy(false);
@@ -48,12 +48,14 @@ export default function ProfilePage() {
     <AuthGuard>
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:px-6 md:pb-8">
-        <h1 className="text-display text-2xl text-ink">Perfil</h1>
+        <h1 className="text-display text-2xl text-ink">{t("profile.title")}</h1>
         <div className="mt-3 w-16 flow-line" aria-hidden="true" />
 
         <div className="mt-6 rounded-lg border border-hairline-strong bg-surface-card p-6 shadow-soft">
           <div className="flex items-center justify-between">
-            <h2 className="text-display text-base text-ink">Puter</h2>
+            <h2 className="text-display text-base text-ink">
+              {t("profile.puter")}
+            </h2>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                 connected
@@ -66,19 +68,16 @@ export default function ProfilePage() {
                   connected ? "bg-semantic-success" : "bg-muted"
                 }`}
               />
-              {connected ? "Conectado" : "No conectado"}
+              {connected ? t("profile.connected") : t("profile.notConnected")}
             </span>
           </div>
 
-          <p className="mt-1 text-sm text-body">
-            Los modelos de IA se pagan con tu cuenta de Puter (cada usuario
-            cubre su propio consumo).
-          </p>
+          <p className="mt-1 text-sm text-body">{t("profile.description")}</p>
 
           {connected ? (
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-1">
               <div className="rounded-md border border-hairline bg-canvas-soft p-4">
-                <p className="text-xs text-muted">Usuario</p>
+                <p className="text-xs text-muted">{t("profile.user")}</p>
                 <p className="mt-1 text-sm font-medium text-ink">
                   {username ?? "Puter"}
                 </p>
@@ -100,7 +99,7 @@ export default function ProfilePage() {
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  Recargar créditos
+                  {t("profile.recharge")}
                 </a>
                 <a
                   href={PUTER_USAGE_URL}
@@ -108,7 +107,7 @@ export default function ProfilePage() {
                   rel="noopener noreferrer"
                   className="btn-secondary"
                 >
-                  Ver consumo
+                  {t("profile.usage")}
                 </a>
               </>
             ) : (
@@ -117,14 +116,14 @@ export default function ProfilePage() {
                 disabled={busy}
                 className="btn-primary"
               >
-                {busy ? "Conectando…" : "Conectar Puter"}
+                {busy ? t("common.actions.connecting") : t("profile.connect")}
               </button>
             )}
             <button
               onClick={() => router.push("/chat")}
               className="btn-secondary"
             >
-              Ir al chat
+              {t("profile.goToChat")}
             </button>
           </div>
         </div>

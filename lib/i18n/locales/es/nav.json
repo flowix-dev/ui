@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "links": {
+      "dashboard": "Panel",
+      "workflows": "Workflows",
+      "assistants": "Asistentes",
+      "chatbots": "Chatbots",
+      "chat": "Chat",
+      "executions": "Ejecuciones"
+    },
+    "signOut": "Cerrar sesión",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "language": {
+      "current": "Idioma: {language}. Clic para cambiar.",
+      "switchTo": "Cambiar idioma a {language}",
+      "en": "inglés",
+      "es": "español"
+    },
+    "theme": {
+      "toggle": "Cambiar tema",
+      "current": "Tema: {theme}. Clic para cambiar.",
+      "switchTo": "Cambiar tema. Actual: {theme}",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "mobile": {
+      "home": "Inicio",
+      "workflows": "Workflows",
+      "assistants": "Asistentes",
+      "chat": "Chat",
+      "executions": "Ejecuciones"
+    }
+  }
+}

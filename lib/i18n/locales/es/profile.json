@@ -1,0 +1,17 @@
+{
+  "profile": {
+    "title": "Perfil",
+    "puter": "Puter",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "description": "Los modelos de IA se pagan con tu cuenta de Puter (cada usuario cubre su propio consumo).",
+    "user": "Usuario",
+    "recharge": "Recargar créditos",
+    "usage": "Ver consumo",
+    "connect": "Conectar Puter",
+    "goToChat": "Ir al chat",
+    "errors": {
+      "connect": "No se pudo conectar con Puter."
+    }
+  }
+}

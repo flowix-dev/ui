@@ -7,10 +7,12 @@ import AuthGuard from "@/components/layout/AuthGuard";
 import ChatbotForm from "@/components/chatbots/ChatbotForm";
 import EmbedSnippet from "@/components/chatbots/EmbedSnippet";
 import { chatbotsApi, modelApi } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { Chatbot, ChatModel } from "@/lib/types";
 
 export default function ChatbotsPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [chatbots, setChatbots] = useState<Chatbot[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,14 +34,14 @@ export default function ChatbotsPage() {
   }, []);
 
   const handleDelete = async (chatbot: Chatbot) => {
-    if (!confirm(`¿Eliminar "${chatbot.name}"?`)) {
+    if (!confirm(t("chatbots.list.confirmDelete", { name: chatbot.name }))) {
       return;
     }
     try {
       await chatbotsApi.delete(chatbot._id);
       refresh();
     } catch {
-      alert("No se pudo eliminar el chatbot");
+      alert(t("chatbots.list.deleteError"));
     }
   };
 
@@ -51,7 +53,9 @@ export default function ChatbotsPage() {
       <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 sm:px-6 md:pb-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-display text-2xl text-ink">Chatbots</h1>
+            <h1 className="text-display text-2xl text-ink">
+              {t("chatbots.list.title")}
+            </h1>
             <div className="mt-3 w-16 flow-line" aria-hidden="true" />
           </div>
           <button
@@ -61,7 +65,7 @@ export default function ChatbotsPage() {
             }}
             className="btn-primary"
           >
-            + Nuevo chatbot
+            {t("chatbots.list.new")}
           </button>
         </div>
 
@@ -90,13 +94,14 @@ export default function ChatbotsPage() {
         )}
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-muted">Cargando…</div>
+          <div className="py-12 text-center text-sm text-muted">
+            {t("chatbots.list.loading")}
+          </div>
         ) : chatbots.length === 0 ? (
           !showForm && (
             <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">
               <p className="mb-4 text-sm text-body">
-                Todavía no hay chatbots. Creá uno con su prompt, modelo, tools y
-                configuración del widget para incrustarlo en tu página.
+                {t("chatbots.list.empty")}
               </p>
               <button
                 onClick={() => {
@@ -105,7 +110,7 @@ export default function ChatbotsPage() {
                 }}
                 className="btn-primary"
               >
-                Crear tu primer chatbot
+                {t("chatbots.list.emptyCta")}
               </button>
             </div>
           )
@@ -123,7 +128,7 @@ export default function ChatbotsPage() {
                   <span
                     className="h-3 w-3 shrink-0 rounded-full"
                     style={{ backgroundColor: chatbot.primaryColor }}
-                    title="Color del widget"
+                    title={t("chatbots.list.widgetColor")}
                   />
                 </div>
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-body">
@@ -132,15 +137,25 @@ export default function ChatbotsPage() {
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
                   <span className="badge-pill">{chatbot.model}</span>
                   <span className="badge-pill">
-                    {chatbot.tools.length} tool
-                    {chatbot.tools.length !== 1 ? "s" : ""}
+                    {t(
+                      chatbot.tools.length === 1
+                        ? "chatbots.list.toolsCount.one"
+                        : "chatbots.list.toolsCount.other",
+                      { count: chatbot.tools.length },
+                    )}
                   </span>
                   <span className="badge-pill">
-                    {chatbot.files.length} archivo
-                    {chatbot.files.length !== 1 ? "s" : ""}
+                    {t(
+                      chatbot.files.length === 1
+                        ? "chatbots.list.filesCount.one"
+                        : "chatbots.list.filesCount.other",
+                      { count: chatbot.files.length },
+                    )}
                   </span>
                   {chatbot.allowFileUpload && (
-                    <span className="badge-pill">Sube archivos</span>
+                    <span className="badge-pill">
+                      {t("chatbots.list.acceptsFiles")}
+                    </span>
                   )}
                 </div>
                 <div className="mt-4 flex items-center gap-3 border-t border-hairline pt-3">
@@ -148,13 +163,13 @@ export default function ChatbotsPage() {
                     onClick={() => router.push(`/chatbots/${chatbot._id}`)}
                     className="btn-primary"
                   >
-                    Probar
+                    {t("chatbots.list.test")}
                   </button>
                   <button
                     onClick={() => setViewingSnippet(chatbot)}
                     className="btn-secondary"
                   >
-                    Código
+                    {t("chatbots.list.code")}
                   </button>
                   <button
                     onClick={() => {
@@ -163,13 +178,13 @@ export default function ChatbotsPage() {
                     }}
                     className="btn-secondary"
                   >
-                    Editar
+                    {t("common.actions.edit")}
                   </button>
                   <button
                     onClick={() => handleDelete(chatbot)}
                     className="ml-auto text-sm text-semantic-error hover:underline cursor-pointer"
                   >
-                    Eliminar
+                    {t("common.actions.delete")}
                   </button>
                 </div>
               </div>

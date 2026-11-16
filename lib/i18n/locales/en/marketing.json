@@ -1,0 +1,110 @@
+{
+  "marketing": {
+    "nav": {
+      "links": {
+        "workflows": "Workflows",
+        "assistants": "Assistants",
+        "chatbots": "Chatbots",
+        "models": "Models"
+      },
+      "login": "Log in",
+      "startFree": "Start for free",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "hero": {
+      "eyebrow": "Automation platform",
+      "title": "Connect nodes, not wires. Let the work flow on its own.",
+      "body": "Build visual flows that fire HTTP calls, run AI and notify you when something happens. Or just talk to the models from the same place.",
+      "primaryCta": "Start for free",
+      "secondaryCta": "See what you can build"
+    },
+    "features": {
+      "eyebrow": "What you can build",
+      "title": "Four building blocks, a single workspace",
+      "description": "Each block combines with the others to solve real tasks from start to finish.",
+      "cta": "Get started",
+      "items": {
+        "workflows": {
+          "title": "Automation workflows",
+          "body": "Design visual flows that connect triggers, HTTP calls, AI and notifications, and run them in seconds."
+        },
+        "asistentes": {
+          "title": "Assistants",
+          "body": "Create assistants with their own instructions and context to delegate repetitive tasks and win back hours every day."
+        },
+        "chatbots": {
+          "title": "Chatbots",
+          "body": "Publish chatbots that serve your users with the tone and knowledge of your product."
+        },
+        "modelos": {
+          "title": "Chat with models",
+          "body": "Talk directly to the most advanced models from one place, with no complex setup."
+        }
+      }
+    },
+    "code": {
+      "eyebrow": "How it works",
+      "title": "Your flow, in the visual editor or in code",
+      "description": "Every workflow is a versionable document you can build by dragging nodes, generate with AI or edit by hand.",
+      "points": {
+        "triggers": "Triggers: schedules, webhooks and events",
+        "aiNodes": "AI nodes: chat, summarization and classification",
+        "integrations": "Integrations: HTTP, S3, SQS and email",
+        "executions": "Executions with logs, retries and live status"
+      },
+      "cta": "Build my first workflow"
+    },
+    "cta": {
+      "title": "Build your first flow today",
+      "body": "Create a workflow, launch an assistant or simply chat with a model — no credit card required.",
+      "primary": "Start for free",
+      "secondary": "Log in"
+    },
+    "footer": {
+      "tagline": "Automation, assistants and AI chat for teams that prefer to build fast.",
+      "columns": {
+        "product": "Product",
+        "legal": "Legal"
+      },
+      "links": {
+        "workflows": "Workflows",
+        "assistants": "Assistants",
+        "chatbots": "Chatbots",
+        "models": "Models",
+        "privacy": "Privacy",
+        "terms": "Terms"
+      },
+      "copyright": "© {year} Flowix. All rights reserved.",
+      "madeFor": "Made for teams that build fast."
+    },
+    "chatMock": {
+      "assistantName": "AI assistant",
+      "online": "Online",
+      "messageReceived": "I reviewed your July sales.",
+      "messageSent": "Send me a daily summary.",
+      "messageReply": "Done. You'll have it every morning at 8:00.",
+      "placeholder": "Write a message…"
+    },
+    "workflowEditor": {
+      "nodes": {
+        "trigger": {
+          "kind": "Trigger",
+          "title": "Every day at 8:00"
+        },
+        "http": {
+          "kind": "HTTP",
+          "title": "GET /api/sales"
+        },
+        "ai": {
+          "kind": "AI",
+          "title": "Summarize with the model"
+        },
+        "notification": {
+          "kind": "Notification",
+          "title": "Send to Slack"
+        }
+      }
+    }
+  }
+}

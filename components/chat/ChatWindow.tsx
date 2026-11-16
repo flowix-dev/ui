@@ -1,6 +1,7 @@
 "use client";
 
 import { Chat, ChatMessage, ChatModel, ToolCall } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import MessageList from "./MessageList";
 import ChatComposer from "./ChatComposer";
 import ModelSelector from "./ModelSelector";
@@ -36,6 +37,8 @@ export default function ChatWindow({
   onOpenSidebar,
   onCreate,
 }: ChatWindowProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-3 border-b border-hairline-strong bg-canvas px-4 py-3">
@@ -44,7 +47,7 @@ export default function ChatWindow({
             type="button"
             onClick={onOpenSidebar}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-body hover:bg-surface-strong hover:text-ink md:hidden cursor-pointer"
-            title="Lista de chats"
+            title={t("chat.window.chatList")}
           >
             <svg
               viewBox="0 0 24 24"
@@ -61,7 +64,7 @@ export default function ChatWindow({
             </svg>
           </button>
           <h1 className="truncate text-base font-semibold text-ink">
-            {chat?.title ?? "Chat"}
+            {chat?.title ?? t("chat.window.titleFallback")}
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -81,15 +84,11 @@ export default function ChatWindow({
             ✨
           </div>
           <h2 className="text-lg font-semibold text-ink">
-            Crea un chat para empezar
+            {t("chat.empty.createChat")}
           </h2>
-          <p className="max-w-sm text-sm text-muted">
-            Pregúntale lo que quieras, sube archivos o pídele que ejecute una
-            herramienta como sumar números, consultar una URL o enviar un
-            correo.
-          </p>
+          <p className="max-w-sm text-sm text-muted">{t("chat.empty.body")}</p>
           <button type="button" onClick={onCreate} className="btn-primary">
-            + Nuevo chat
+            {t("chat.sidebar.newChat")}
           </button>
         </div>
       ) : (

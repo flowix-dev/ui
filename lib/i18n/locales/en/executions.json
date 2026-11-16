@@ -1,0 +1,43 @@
+{
+  "executions": {
+    "list": {
+      "title": "Execution history",
+      "loading": "Loading…",
+      "empty": "No executions yet.",
+      "table": {
+        "workflow": "Workflow",
+        "status": "Status",
+        "start": "Start",
+        "duration": "Duration",
+        "trigger": "Trigger"
+      },
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {current} of {total}"
+      }
+    },
+    "detail": {
+      "loading": "Loading…",
+      "notFound": "Execution not found",
+      "back": "← Back",
+      "titleFallback": "Execution",
+      "started": "Start",
+      "duration": "Duration",
+      "trigger": "Trigger",
+      "nodes": "Nodes",
+      "nodeExecutions": "Node executions",
+      "nodeFallback": "Node {id}",
+      "nodeId": "ID: {id}",
+      "startedAt": "Start:",
+      "showData": "View data",
+      "input": "Input:",
+      "output": "Output:"
+    },
+    "triggers": {
+      "manual": "Manual",
+      "scheduled": "Scheduled",
+      "webhook": "Webhook"
+    }
+  }
+}

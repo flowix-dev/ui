@@ -1,6 +1,7 @@
 "use client";
 
 import { ChatModel } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface ModelSelectorProps {
   models: ChatModel[];
@@ -13,9 +14,10 @@ export default function ModelSelector({
   value,
   onChange,
 }: ModelSelectorProps) {
+  const { t } = useI18n();
   return (
     <label className="inline-flex items-center gap-2 text-sm text-body">
-      <span className="hidden sm:inline">Modelo</span>
+      <span className="hidden sm:inline">{t("chat.model.label")}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}

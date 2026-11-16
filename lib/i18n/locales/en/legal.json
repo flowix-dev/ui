@@ -1,0 +1,125 @@
+{
+  "legal": {
+    "lastUpdated": "Last updated: {date}",
+    "privacy": {
+      "title": "Privacy Policy",
+      "sections": {
+        "1": {
+          "title": "Information we collect",
+          "body": "We collect information you provide to us directly when you create an account, use our services or get in touch with us. This includes:",
+          "items": {
+            "account": "Your name, email address and password when you sign up.",
+            "content": "The content of the workflows, assistants and chatbots you create.",
+            "files": "Files you upload for processing (resumes, documents, etc.).",
+            "messages": "Messages sent to chatbots and assistants.",
+            "billing": "Billing information if you purchase a paid plan."
+          }
+        },
+        "2": {
+          "title": "How we use information",
+          "body": "We use your information to:",
+          "items": {
+            "provide": "Provide, maintain and improve our services.",
+            "process": "Run your workflows and execute automations.",
+            "notify": "Send notifications about your account and services.",
+            "support": "Communicate with you for technical support.",
+            "fraud": "Prevent fraud and abuse of the platform."
+          }
+        },
+        "3": {
+          "title": "Storage and security",
+          "body": "Your data is stored on secure servers. We use encryption in transit (TLS) and at rest. We do not sell or share your personal information with third parties for marketing purposes."
+        },
+        "4": {
+          "title": "Third-party services",
+          "body": "We use third-party service providers to operate our platform, including:",
+          "items": {
+            "cloud": "Cloud infrastructure providers (servers, databases).",
+            "ai": "AI model providers that process prompts and generate responses.",
+            "email": "Email services for transactional notifications."
+          },
+          "outro": "These providers access your information only to perform services on our behalf and are required to protect it."
+        },
+        "5": {
+          "title": "Cookies",
+          "body": "We use essential cookies to keep your session active and authenticate you. We do not use advertising tracking cookies."
+        },
+        "6": {
+          "title": "Your rights",
+          "body": "You can access, update or delete your personal information from your profile. You can also request an export or complete deletion of your data by contacting us."
+        },
+        "7": {
+          "title": "Data retention",
+          "body": "We keep your information for as long as your account is active. If you delete your account, your data is permanently deleted within 30 days."
+        },
+        "8": {
+          "title": "Changes to this policy",
+          "body": "We reserve the right to update this policy. We will notify you by email about significant changes."
+        },
+        "9": {
+          "title": "Contact",
+          "body": "If you have questions about this policy, write to us at",
+          "email": "privacy@basilioalvarez.com"
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "sections": {
+        "1": {
+          "title": "Acceptance of the terms",
+          "body": "By accessing and using Flowix, you accept these Terms of Service. If you do not agree with any of these terms, you must not use our services."
+        },
+        "2": {
+          "title": "Description of the service",
+          "body": "Flowix is an automation platform that lets you create visual workflows, AI assistants and chatbots. Users can connect different services, build automated flows and interact with artificial intelligence models."
+        },
+        "3": {
+          "title": "User account",
+          "body": "To use certain services you must create an account. You are responsible for keeping your password confidential and for all activity that happens under your account."
+        },
+        "4": {
+          "title": "Acceptable use",
+          "body": "You agree not to:",
+          "items": {
+            "lawful": "Use the service for illegal or unauthorized purposes.",
+            "access": "Attempt to access other users' systems or data.",
+            "interfere": "Interfere with the operation of the service.",
+            "spam": "Send spam, malware or malicious content.",
+            "unsolicited": "Use the service to create bots that send unsolicited messages.",
+            "resell": "Resell or redistribute the service without authorization."
+          }
+        },
+        "5": {
+          "title": "Intellectual property",
+          "body": "The service and its original content are the property of Flowix and are protected by intellectual property laws. The workflows, assistants and chatbots you create belong to you."
+        },
+        "6": {
+          "title": "User content",
+          "body": "You retain all rights to the content you create in Flowix. You grant us a limited license to process and store your content solely to provide the service."
+        },
+        "7": {
+          "title": "Payments and billing",
+          "body": "Free services have usage limits. Paid plans are billed according to the published prices. Refunds are processed within the first 14 days under our policy."
+        },
+        "8": {
+          "title": "Limitation of liability",
+          "body": "Flowix will not be liable for indirect, incidental or consequential damages arising from the use of the service. We do not guarantee that the service will be uninterrupted or error-free."
+        },
+        "9": {
+          "title": "Termination",
+          "body": "We may suspend or terminate your account if you violate these terms. You may cancel your account at any time from your profile settings."
+        },
+        "10": {
+          "title": "Changes to the terms",
+          "body": "We reserve the right to modify these terms. Significant changes will be announced by email at least 30 days in advance."
+        },
+        "11": {
+          "title": "Contact",
+          "body": "If you have questions about these terms, write to us at",
+          "email": "legal@basilioalvarez.com"
+        }
+      }
+    }
+  }
+}

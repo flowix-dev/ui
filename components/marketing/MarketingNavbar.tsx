@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FlowixLogo } from "./icons";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import { FlowixLogo } from "./icons";
 
 const NAV_LINKS = [
-  { label: "Workflows", href: "#workflows" },
-  { label: "Asistentes", href: "#asistentes" },
-  { label: "Chatbots", href: "#chatbots" },
-  { label: "Modelos", href: "#modelos" },
+  { labelKey: "workflows", href: "#workflows" },
+  { labelKey: "assistants", href: "#asistentes" },
+  { labelKey: "chatbots", href: "#chatbots" },
+  { labelKey: "models", href: "#modelos" },
 ];
 
 export default function MarketingNavbar() {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
@@ -21,7 +24,7 @@ export default function MarketingNavbar() {
         <Link href="/" className="flex items-center gap-2">
           <FlowixLogo />
           <span className="text-display text-base font-semibold text-ink">
-            Flowix
+            {t("common.appName")}
           </span>
         </Link>
 
@@ -32,21 +35,22 @@ export default function MarketingNavbar() {
               href={link.href}
               className="text-sm font-medium text-body transition hover:text-ink"
             >
-              {link.label}
+              {t(`marketing.nav.links.${link.labelKey}`)}
             </a>
           ))}
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
+          <LanguageToggle />
           <ThemeToggle />
           <Link
             href="/login"
             className="text-sm font-medium text-ink transition hover:text-link"
           >
-            Iniciar sesión
+            {t("marketing.nav.login")}
           </Link>
           <Link href="/register" className="btn-primary">
-            Empezar gratis
+            {t("marketing.nav.startFree")}
           </Link>
         </div>
 
@@ -54,7 +58,9 @@ export default function MarketingNavbar() {
           type="button"
           onClick={() => setOpen((value) => !value)}
           className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-ink md:hidden"
-          aria-label="Abrir menú"
+          aria-label={
+            open ? t("marketing.nav.closeMenu") : t("marketing.nav.openMenu")
+          }
         >
           <svg
             viewBox="0 0 24 24"
@@ -83,16 +89,19 @@ export default function MarketingNavbar() {
                 onClick={() => setOpen(false)}
                 className="text-sm font-medium text-ink"
               >
-                {link.label}
+                {t(`marketing.nav.links.${link.labelKey}`)}
               </a>
             ))}
             <div className="flex flex-col gap-3 border-t border-hairline pt-4">
-              <ThemeToggle />
+              <div className="flex items-center gap-2">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
               <Link href="/login" className="text-sm font-medium text-ink">
-                Iniciar sesión
+                {t("marketing.nav.login")}
               </Link>
               <Link href="/register" className="btn-primary justify-center">
-                Empezar gratis
+                {t("marketing.nav.startFree")}
               </Link>
             </div>
           </div>

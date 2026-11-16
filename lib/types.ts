@@ -118,6 +118,8 @@ export interface ToolCall {
   status: "completed" | "failed";
 }
 
+export type LocalizedText = Partial<Record<"en" | "es", string>>;
+
 export interface ChatMessage {
   _id: string;
   chatId: string;

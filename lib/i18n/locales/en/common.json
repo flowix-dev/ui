@@ -1,0 +1,67 @@
+{
+  "common": {
+    "appName": "Flowix",
+    "meta": {
+      "title": "Flowix — Automation, assistants and AI chat",
+      "description": "Build automation workflows, assistants and chatbots, and chat with the most advanced models from a single platform."
+    },
+    "actions": {
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "create": "Create",
+      "delete": "Delete",
+      "edit": "Edit",
+      "remove": "Remove",
+      "close": "Close",
+      "back": "Back",
+      "loading": "Loading…",
+      "search": "Search",
+      "confirm": "Confirm",
+      "send": "Send",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "upload": "Upload",
+      "uploading": "Uploading…",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "regenerate": "Regenerate",
+      "regenerating": "Regenerating…"
+    },
+    "status": {
+      "pending": "Pending",
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "idle": "Idle"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "connectionLost": "The connection to the server was interrupted.",
+      "puterUnavailable": "Puter is not available.",
+      "copy": "Could not copy to the clipboard.",
+      "upload": "Could not upload the file.",
+      "delete": "Could not delete.",
+      "save": "Could not save."
+    },
+    "statusLabels": {
+      "completed": "Completed",
+      "failed": "Failed",
+      "running": "Running",
+      "pending": "Pending",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "idle": "Idle"
+    },
+    "puter": {
+      "usageTitle": "Credits",
+      "usageBody": "Your balance and usage are shown in your Puter account.",
+      "viewUsage": "View in Puter",
+      "badgeTitle": "View usage on Puter"
+    }
+  }
+}

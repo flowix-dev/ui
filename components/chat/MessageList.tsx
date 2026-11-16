@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ChatMessage, ToolCall } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import MessageBubble from "./MessageBubble";
 import ToolCallCard from "./ToolCallCard";
 import MarkdownRenderer from "./MarkdownRenderer";
@@ -19,6 +20,7 @@ export default function MessageList({
   streamingText,
   streamingToolCalls,
 }: MessageListProps) {
+  const { t } = useI18n();
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,12 +34,9 @@ export default function MessageList({
           ✨
         </div>
         <h2 className="text-lg font-semibold text-ink">
-          Empieza una conversación
+          {t("chat.empty.startConversation")}
         </h2>
-        <p className="max-w-sm text-sm text-muted">
-          Pregúntale lo que quieras, sube archivos o pídele que ejecute una
-          herramienta como sumar números, consultar una URL o enviar un correo.
-        </p>
+        <p className="max-w-sm text-sm text-muted">{t("chat.empty.body")}</p>
       </div>
     );
   }

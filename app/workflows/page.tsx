@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   fetchWorkflows,
   createWorkflow,
@@ -15,6 +16,7 @@ export default function WorkflowsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { workflows, loading } = useAppSelector((s) => s.workflow);
+  const { t, language } = useI18n();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
 
@@ -38,11 +40,13 @@ export default function WorkflowsPage() {
       <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-display text-2xl text-ink">Workflows</h1>
+            <h1 className="text-display text-2xl text-ink">
+              {t("workflows.list.title")}
+            </h1>
             <div className="mt-3 w-16 flow-line" aria-hidden="true" />
           </div>
           <button onClick={() => setShowCreate(true)} className="btn-primary">
-            + Nuevo workflow
+            {t("workflows.list.new")}
           </button>
         </div>
 
@@ -53,12 +57,12 @@ export default function WorkflowsPage() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-              placeholder="Nombre del workflow…"
+              placeholder={t("workflows.list.namePlaceholder")}
               className="flex-1 rounded-md border border-hairline-strong bg-canvas-soft px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               autoFocus
             />
             <button onClick={handleCreate} className="btn-primary">
-              Crear
+              {t("common.actions.create")}
             </button>
             <button
               onClick={() => {
@@ -67,18 +71,22 @@ export default function WorkflowsPage() {
               }}
               className="px-4 py-2 text-sm text-muted hover:text-ink cursor-pointer"
             >
-              Cancelar
+              {t("common.actions.cancel")}
             </button>
           </div>
         )}
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-muted">Cargando…</div>
+          <div className="py-12 text-center text-sm text-muted">
+            {t("workflows.list.loading")}
+          </div>
         ) : workflows.length === 0 ? (
           <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">
-            <p className="mb-4 text-sm text-body">Todavía no hay workflows</p>
+            <p className="mb-4 text-sm text-body">
+              {t("workflows.list.empty")}
+            </p>
             <button onClick={() => setShowCreate(true)} className="btn-primary">
-              Crear tu primer workflow
+              {t("workflows.list.emptyCta")}
             </button>
           </div>
         ) : (
@@ -95,13 +103,26 @@ export default function WorkflowsPage() {
                       {wf.name}
                     </h3>
                     <p className="mt-1 text-sm text-body">
-                      {wf.nodes.length} nodo{wf.nodes.length !== 1 ? "s" : ""} ·{" "}
-                      {wf.edges.length} conexión
-                      {wf.edges.length !== 1 ? "es" : ""}
+                      {t(
+                        wf.nodes.length === 1
+                          ? "workflows.list.nodesCount.one"
+                          : "workflows.list.nodesCount.other",
+                        { count: wf.nodes.length },
+                      )}{" "}
+                      ·{" "}
+                      {t(
+                        wf.edges.length === 1
+                          ? "workflows.list.edgesCount.one"
+                          : "workflows.list.edgesCount.other",
+                        { count: wf.edges.length },
+                      )}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      Actualizado el{" "}
-                      {new Date(wf.updatedAt).toLocaleDateString()}
+                      {t("workflows.list.updatedAt", {
+                        date: new Date(wf.updatedAt).toLocaleDateString(
+                          language,
+                        ),
+                      })}
                     </p>
                   </div>
                 </div>
@@ -113,17 +134,17 @@ export default function WorkflowsPage() {
                     }}
                     className="text-xs text-link hover:underline cursor-pointer"
                   >
-                    Abrir
+                    {t("workflows.list.open")}
                   </span>
                   <span
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (confirm("¿Eliminar este workflow?"))
+                      if (confirm(t("workflows.list.confirmDelete")))
                         dispatch(deleteWorkflow(wf._id));
                     }}
                     className="text-xs text-semantic-error hover:underline cursor-pointer"
                   >
-                    Eliminar
+                    {t("common.actions.delete")}
                   </span>
                 </div>
               </div>

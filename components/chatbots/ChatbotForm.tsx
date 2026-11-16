@@ -3,11 +3,13 @@
 import { useState, useRef } from "react";
 import { Chatbot, ChatModel } from "@/lib/types";
 import { chatbotsApi, nodeDefinitionsApi } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface PublicTool {
   _id: string;
   fnKey: string;
   name: string;
+  title?: { en?: string; es?: string };
   category: string;
 }
 
@@ -27,15 +29,14 @@ export default function ChatbotForm({
   onSave,
   onCancel,
 }: ChatbotFormProps) {
+  const { t, localized } = useI18n();
   const [name, setName] = useState(initial?.name ?? "");
   const [systemPrompt, setSystemPrompt] = useState(initial?.systemPrompt ?? "");
   const [model, setModel] = useState(initial?.model ?? models[0]?.id ?? "");
   const [welcomeMessage, setWelcomeMessage] = useState(
     initial?.welcomeMessage ?? "",
   );
-  const [placeholder, setPlaceholder] = useState(
-    initial?.placeholder ?? "Escribí tu consulta…",
-  );
+  const [placeholder, setPlaceholder] = useState(initial?.placeholder ?? "");
   const [allowFileUpload, setAllowFileUpload] = useState(
     initial?.allowFileUpload ?? false,
   );
@@ -92,7 +93,9 @@ export default function ChatbotForm({
       const { data } = await chatbotsApi.uploadFile(initial._id, file);
       setFiles(data.chatbot.files);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Error al subir archivo");
+      alert(
+        error instanceof Error ? error.message : t("chatbots.form.uploadError"),
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -106,7 +109,7 @@ export default function ChatbotForm({
       setFiles(data.chatbot.files);
     } catch (error) {
       alert(
-        error instanceof Error ? error.message : "Error al eliminar archivo",
+        error instanceof Error ? error.message : t("chatbots.form.deleteError"),
       );
     }
   };
@@ -134,7 +137,10 @@ export default function ChatbotForm({
           .filter(Boolean),
         tools: availableTools
           .filter((tool) => selectedTools.has(tool.fnKey))
-          .map((tool) => ({ fnKey: tool.fnKey, name: tool.name })),
+          .map((tool) => ({
+            fnKey: tool.fnKey,
+            name: localized(tool.title) || tool.name,
+          })),
       };
 
       if (initial) {
@@ -146,9 +152,7 @@ export default function ChatbotForm({
       }
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo guardar el chatbot",
+        error instanceof Error ? error.message : t("chatbots.form.saveError"),
       );
     } finally {
       setBusy(false);
@@ -160,25 +164,25 @@ export default function ChatbotForm({
       <div className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Nombre
+            {t("chatbots.form.name")}
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ej. Asistente de ventas"
+            placeholder={t("chatbots.form.namePlaceholder")}
             className={inputClassName}
           />
         </div>
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Prompt inicial
+            {t("chatbots.form.systemPrompt")}
           </label>
           <textarea
             value={systemPrompt}
             onChange={(e) => setSystemPrompt(e.target.value)}
-            placeholder="Ej. Sos el asistente de ventas de mi tienda. Respondé con tono cercano y ayudá a resolver dudas."
+            placeholder={t("chatbots.form.systemPromptPlaceholder")}
             rows={4}
             className={`${inputClassName} resize-y`}
           />
@@ -186,7 +190,7 @@ export default function ChatbotForm({
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Modelo
+            {t("chatbots.form.model")}
           </label>
           <select
             value={model}
@@ -203,32 +207,33 @@ export default function ChatbotForm({
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Mensaje de bienvenida
+            {t("chatbots.form.welcomeMessage")}
           </label>
           <input
             type="text"
             value={welcomeMessage}
             onChange={(e) => setWelcomeMessage(e.target.value)}
-            placeholder="Ej. ¡Hola! ¿En qué puedo ayudarte?"
+            placeholder={t("chatbots.form.welcomeMessagePlaceholder")}
             className={inputClassName}
           />
         </div>
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Placeholder del input
+            {t("chatbots.form.inputPlaceholder")}
           </label>
           <input
             type="text"
             value={placeholder}
             onChange={(e) => setPlaceholder(e.target.value)}
+            placeholder={t("chatbots.form.defaultPlaceholder")}
             className={inputClassName}
           />
         </div>
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Tools disponibles (solo tools seguras)
+            {t("chatbots.form.toolsSection")}
           </label>
           {toolsLoaded ? (
             availableTools.length > 0 ? (
@@ -244,29 +249,30 @@ export default function ChatbotForm({
                       onChange={() => toggleTool(tool.fnKey)}
                       className="accent-primary"
                     />
-                    <span className="truncate">{tool.name}</span>
+                    <span className="truncate">
+                      {localized(tool.title) || tool.name}
+                    </span>
                   </label>
                 ))}
               </div>
             ) : (
               <p className="text-xs text-muted">
-                No hay tools seguras disponibles.
+                {t("chatbots.form.toolsEmpty")}
               </p>
             )
           ) : (
             <button type="button" onClick={loadTools} className="btn-secondary">
-              Cargar tools disponibles
+              {t("chatbots.form.toolsLoad")}
             </button>
           )}
           <p className="mt-2 text-xs text-muted">
-            Solo se muestran tools seguras que no usan tus credenciales ni
-            acceden a datos internos.
+            {t("chatbots.form.toolsHint")}
           </p>
         </div>
 
         <label className="flex cursor-pointer items-center justify-between rounded-md border border-hairline bg-canvas-soft px-3 py-2.5">
           <span className="text-sm text-body">
-            Permitir subir archivos en la conversación
+            {t("chatbots.form.allowFileUpload")}
           </span>
           <input
             type="checkbox"
@@ -279,10 +285,10 @@ export default function ChatbotForm({
         {initial && (
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">
-              Archivos de conocimiento
+              {t("chatbots.form.filesTitle")}
             </label>
             <p className="mb-2 text-xs text-muted">
-              Subí archivos que el chatbot usará como referencia para responder.
+              {t("chatbots.form.filesHint")}
             </p>
             {files.length > 0 && (
               <div className="mb-2 space-y-1">
@@ -297,7 +303,7 @@ export default function ChatbotForm({
                       onClick={() => handleFileDelete(f.name)}
                       className="ml-2 shrink-0 text-semantic-error hover:underline cursor-pointer"
                     >
-                      Eliminar
+                      {t("common.actions.delete")}
                     </button>
                   </div>
                 ))}
@@ -315,32 +321,33 @@ export default function ChatbotForm({
               disabled={uploading}
               className="btn-secondary text-sm"
             >
-              {uploading ? "Subiendo…" : "Subir archivo"}
+              {uploading
+                ? t("common.actions.uploading")
+                : t("chatbots.form.uploadFile")}
             </button>
           </div>
         )}
 
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">
-            Dominios permitidos (uno por línea)
+            {t("chatbots.form.domainsTitle")}
           </label>
           <textarea
             value={domainsText}
             onChange={(e) => setDomainsText(e.target.value)}
-            placeholder="https://mipagina.com&#10;https://app.mipagina.com"
+            placeholder={t("chatbots.form.domainsPlaceholder")}
             rows={2}
             className={`${inputClassName} resize-y font-mono text-xs`}
           />
           <p className="mt-1 text-xs text-muted">
-            Si se deja vacío, el chatbot se puede incrustar en cualquier
-            dominio.
+            {t("chatbots.form.domainsHint")}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">
-              Color principal
+              {t("chatbots.form.primaryColor")}
             </label>
             <input
               type="color"
@@ -351,7 +358,7 @@ export default function ChatbotForm({
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">
-              Posición del widget
+              {t("chatbots.form.position")}
             </label>
             <select
               value={position}
@@ -360,8 +367,12 @@ export default function ChatbotForm({
               }
               className={inputClassName}
             >
-              <option value="bottom-right">Abajo a la derecha</option>
-              <option value="bottom-left">Abajo a la izquierda</option>
+              <option value="bottom-right">
+                {t("chatbots.form.positionRight")}
+              </option>
+              <option value="bottom-left">
+                {t("chatbots.form.positionLeft")}
+              </option>
             </select>
           </div>
         </div>
@@ -374,7 +385,7 @@ export default function ChatbotForm({
               onChange={(e) => setAutoOpen(e.target.checked)}
               className="accent-primary"
             />
-            Abrir automáticamente
+            {t("chatbots.form.autoOpen")}
           </label>
           <label className="flex cursor-pointer items-center gap-2 text-sm text-body">
             <input
@@ -383,17 +394,21 @@ export default function ChatbotForm({
               onChange={(e) => setShowPoweredBy(e.target.checked)}
               className="accent-primary"
             />
-            Mostrar &quot;Powered by Flowix&quot;
+            {t("chatbots.form.poweredBy")}
           </label>
         </div>
       </div>
 
       <div className="mt-5 flex items-center gap-2">
         <button onClick={handleSave} disabled={busy} className="btn-primary">
-          {busy ? "Guardando…" : initial ? "Guardar cambios" : "Crear chatbot"}
+          {busy
+            ? t("common.actions.saving")
+            : initial
+              ? t("chatbots.form.saveChanges")
+              : t("chatbots.form.create")}
         </button>
         <button onClick={onCancel} className="btn-secondary">
-          Cancelar
+          {t("common.actions.cancel")}
         </button>
       </div>
     </div>

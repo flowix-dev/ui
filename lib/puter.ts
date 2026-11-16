@@ -1,4 +1,5 @@
 import { usersApi } from "@/lib/api";
+import { translate } from "@/lib/i18n/translate";
 
 interface PuterWindow extends Window {
   puter?: {
@@ -47,7 +48,7 @@ export async function connectPuter(): Promise<void> {
   await loadPuterScript();
   const puter = (window as PuterWindow).puter;
   if (!puter) {
-    throw new Error("Puter no está disponible");
+    throw new Error(translate("common.errors.puterUnavailable"));
   }
   const result = await puter.auth.signIn({
     attempt_temp_user_creation: true,

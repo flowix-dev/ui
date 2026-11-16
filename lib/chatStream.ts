@@ -1,5 +1,6 @@
 import axios from "axios";
 import { ChatMessage, ToolCall } from "@/lib/types";
+import { translate } from "@/lib/i18n/translate";
 
 const API_BASE_URL = "/api";
 
@@ -179,7 +180,7 @@ export async function streamChatMessage(
     handlers.onError?.(
       error instanceof Error
         ? error.message
-        : "La conexión con el servidor se interrumpió",
+        : translate("common.errors.connectionLost"),
     );
   } finally {
     reader.releaseLock();

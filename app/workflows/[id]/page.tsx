@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import WorkflowEditor from "@/components/workflow/WorkflowEditor";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchWorkflow, saveWorkflow } from "@/store/workflowSlice";
 import { runWorkflow } from "@/store/executionSlice";
 import { WorkflowNode, WorkflowEdge } from "@/lib/types";
@@ -14,6 +15,7 @@ export default function WorkflowEditorPage() {
   const params = useParams();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
   const saveRef = useRef<(() => void) | null>(null);
   const {
     currentWorkflow: wf,
@@ -50,7 +52,7 @@ export default function WorkflowEditorPage() {
       <AuthGuard>
         <Navbar />
         <div className="flex h-[calc(100vh-56px)] items-center justify-center text-muted">
-          Cargando…
+          {t("workflows.page.loading")}
         </div>
       </AuthGuard>
     );
@@ -61,7 +63,7 @@ export default function WorkflowEditorPage() {
       <AuthGuard>
         <Navbar />
         <div className="flex h-[calc(100vh-56px)] items-center justify-center text-muted">
-          Workflow no encontrado
+          {t("workflows.page.notFound")}
         </div>
       </AuthGuard>
     );
@@ -78,7 +80,7 @@ export default function WorkflowEditorPage() {
                 onClick={() => router.push("/workflows")}
                 className="text-sm text-link hover:underline cursor-pointer"
               >
-                ← Workflows
+                {t("workflows.page.backWorkflows")}
               </button>
               {wf.parentWorkflowId && (
                 <button
@@ -88,7 +90,7 @@ export default function WorkflowEditorPage() {
                   }}
                   className="text-sm text-link hover:underline cursor-pointer"
                 >
-                  ← Volver al workflow padre
+                  {t("workflows.page.backParent")}
                 </button>
               )}
               <h1 className="text-display text-lg text-ink">{wf.name}</h1>

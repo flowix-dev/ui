@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 const links = [
   {
     href: "/dashboard",
-    label: "Inicio",
+    labelKey: "nav.mobile.home",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -25,7 +27,7 @@ const links = [
   },
   {
     href: "/workflows",
-    label: "Workflows",
+    labelKey: "nav.mobile.workflows",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -46,7 +48,7 @@ const links = [
   },
   {
     href: "/assistants",
-    label: "Asistentes",
+    labelKey: "nav.mobile.assistants",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -68,7 +70,7 @@ const links = [
   },
   {
     href: "/chat",
-    label: "Chat",
+    labelKey: "nav.mobile.chat",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -85,7 +87,7 @@ const links = [
   },
   {
     href: "/executions",
-    label: "Ejecuciones",
+    labelKey: "nav.mobile.executions",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -109,6 +111,7 @@ const links = [
 
 export default function MobileNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   const isActive = (href: string) =>
     pathname === href || pathname?.startsWith(`${href}/`);
@@ -126,12 +129,13 @@ export default function MobileNav() {
               }`}
             >
               {link.icon}
-              {link.label}
+              {t(link.labelKey)}
             </Link>
           ))}
         </div>
       </nav>
-      <div className="fixed bottom-[4.5rem] right-4 z-30 md:hidden">
+      <div className="fixed bottom-[4.5rem] right-4 z-30 flex items-center gap-2 md:hidden">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
     </>

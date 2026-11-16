@@ -1,0 +1,80 @@
+{
+  "workflows": {
+    "list": {
+      "title": "Workflows",
+      "new": "+ New workflow",
+      "namePlaceholder": "Workflow name…",
+      "loading": "Loading…",
+      "empty": "No workflows yet",
+      "emptyCta": "Create your first workflow",
+      "nodesCount": {
+        "one": "{count} node",
+        "other": "{count} nodes"
+      },
+      "edgesCount": {
+        "one": "{count} connection",
+        "other": "{count} connections"
+      },
+      "updatedAt": "Updated on {date}",
+      "open": "Open",
+      "confirmDelete": "Delete this workflow?"
+    },
+    "page": {
+      "loading": "Loading…",
+      "notFound": "Workflow not found",
+      "backWorkflows": "← Workflows",
+      "backParent": "← Back to parent workflow"
+    },
+    "categories": {
+      "utility": "Utility",
+      "math": "Math",
+      "actions": "Actions",
+      "ai": "AI",
+      "email": "Email",
+      "data": "Data",
+      "logic": "Logic",
+      "files": "Files",
+      "notifications": "Notifications",
+      "integrations": "Integrations",
+      "database": "Databases",
+      "triggers": "Triggers"
+    },
+    "editor": {
+      "nodes": "Nodes",
+      "searchNodes": "Search nodes…",
+      "noNodes": "No nodes found",
+      "save": "Save",
+      "saving": "Saving…",
+      "run": "Run",
+      "stop": "Stop",
+      "execution": "Execution",
+      "assistant": "Assistant",
+      "hint": "Drag nodes · Connect outputs → inputs",
+      "chooseFile": "Choose file",
+      "connected": "connected",
+      "connectProvider": "Connect {provider}",
+      "connecting": "Connecting…",
+      "popupBlocked": "Allow pop-ups to connect.",
+      "incompatibleTypes": "Incompatible types: cannot connect {source} → {target}",
+      "fileUploadRequired": "Choose a file in the File Upload node before running.",
+      "childWorkflowName": "Child workflow",
+      "childWorkflowError": "Could not create the child workflow."
+    },
+    "execution": {
+      "title": "Execution",
+      "noNodes": "No nodes in the workflow",
+      "nodeFallback": "Node {id}",
+      "noExecutions": "No executions",
+      "iteration": "Iteration {index} — {status}",
+      "inputs": "Inputs",
+      "outputs": "Outputs"
+    },
+    "chat": {
+      "title": "Assistant",
+      "empty": "Ask the assistant to create or modify your workflow",
+      "placeholder": "Describe what you want to do...",
+      "args": "Args:",
+      "output": "Output:"
+    }
+  }
+}

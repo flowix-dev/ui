@@ -1,0 +1,125 @@
+{
+  "legal": {
+    "lastUpdated": "Última actualización: {date}",
+    "privacy": {
+      "title": "Política de Privacidad",
+      "sections": {
+        "1": {
+          "title": "Información que recopilamos",
+          "body": "Recopilamos la información que nos proporcionás directamente al crear una cuenta, usar nuestros servicios o comunicarte con nosotros. Esto incluye:",
+          "items": {
+            "account": "Nombre, dirección de correo electrónico y contraseña al registrarte.",
+            "content": "Contenido de los workflows, asistentes y chatbots que creás.",
+            "files": "Archivos que subís para procesamiento (CVs, documentos, etc.).",
+            "messages": "Mensajes enviados a chatbots y asistentes.",
+            "billing": "Información de facturación si adquirís un plan de pago."
+          }
+        },
+        "2": {
+          "title": "Uso de la información",
+          "body": "Usamos tu información para:",
+          "items": {
+            "provide": "Proveer, mantener y mejorar nuestros servicios.",
+            "process": "Procesar tus workflows y ejecutar automatizaciones.",
+            "notify": "Enviar notificaciones sobre tu cuenta y los servicios.",
+            "support": "Comunicarnos con vos para brindarte soporte técnico.",
+            "fraud": "Prevenir fraude y abusos de la plataforma."
+          }
+        },
+        "3": {
+          "title": "Almacenamiento y seguridad",
+          "body": "Tus datos se almacenan en servidores seguros. Usamos cifrado en tránsito (TLS) y en reposo. No vendemos ni compartimos tu información personal con terceros con fines de marketing."
+        },
+        "4": {
+          "title": "Servicios de terceros",
+          "body": "Usamos proveedores de servicios de terceros para operar nuestra plataforma, incluyendo:",
+          "items": {
+            "cloud": "Proveedores de infraestructura cloud (servidores, bases de datos).",
+            "ai": "Proveedores de modelos de IA que procesan prompts y generan respuestas.",
+            "email": "Servicios de email para notificaciones transaccionales."
+          },
+          "outro": "Estos proveedores acceden a tu información únicamente para prestar servicios en nuestro nombre y están obligados a protegerla."
+        },
+        "5": {
+          "title": "Cookies",
+          "body": "Usamos cookies esenciales para mantener tu sesión activa y autenticarte. No usamos cookies de rastreo publicitario."
+        },
+        "6": {
+          "title": "Tus derechos",
+          "body": "Podés acceder, actualizar o eliminar tu información personal desde tu perfil. También podés solicitar la exportación o la eliminación completa de tus datos escribiéndonos."
+        },
+        "7": {
+          "title": "Retención de datos",
+          "body": "Conservamos tu información mientras tu cuenta esté activa. Si eliminás tu cuenta, tus datos se borran de forma permanente dentro de los 30 días."
+        },
+        "8": {
+          "title": "Cambios en esta política",
+          "body": "Nos reservamos el derecho de actualizar esta política. Te avisaremos por email cuando haya cambios significativos."
+        },
+        "9": {
+          "title": "Contacto",
+          "body": "Si tenés preguntas sobre esta política, escribinos a",
+          "email": "privacy@basilioalvarez.com"
+        }
+      }
+    },
+    "terms": {
+      "title": "Términos de Servicio",
+      "sections": {
+        "1": {
+          "title": "Aceptación de los términos",
+          "body": "Al acceder y usar Flowix, aceptás estos Términos de Servicio. Si no estás de acuerdo con alguno de estos términos, no deberías usar nuestros servicios."
+        },
+        "2": {
+          "title": "Descripción del servicio",
+          "body": "Flowix es una plataforma de automatización que te permite crear workflows visuales, asistentes de IA y chatbots. Podés conectar distintos servicios, armar flujos automatizados e interactuar con modelos de inteligencia artificial."
+        },
+        "3": {
+          "title": "Cuenta de usuario",
+          "body": "Para usar ciertos servicios tenés que crear una cuenta. Sos responsable de mantener la confidencialidad de tu contraseña y de toda la actividad que ocurra bajo tu cuenta."
+        },
+        "4": {
+          "title": "Uso aceptable",
+          "body": "Aceptás no:",
+          "items": {
+            "lawful": "Usar el servicio con fines ilegales o no autorizados.",
+            "access": "Intentar acceder a sistemas o datos de otros usuarios.",
+            "interfere": "Interferir con el funcionamiento del servicio.",
+            "spam": "Enviar spam, malware o contenido malicioso.",
+            "unsolicited": "Usar el servicio para crear bots que envíen mensajes no solicitados.",
+            "resell": "Revender o redistribuir el servicio sin autorización."
+          }
+        },
+        "5": {
+          "title": "Propiedad intelectual",
+          "body": "El servicio y su contenido original son propiedad de Flowix y están protegidos por las leyes de propiedad intelectual. Los workflows, asistentes y chatbots que creás son tuyos."
+        },
+        "6": {
+          "title": "Contenido del usuario",
+          "body": "Conservás todos los derechos sobre el contenido que creás en Flowix. Nos otorgás una licencia limitada para procesar y almacenar tu contenido únicamente para prestarte el servicio."
+        },
+        "7": {
+          "title": "Pagos y facturación",
+          "body": "Los servicios gratuitos tienen límites de uso. Los planes de pago se facturan según los precios publicados. Los reembolsos se procesan dentro de los primeros 14 días según nuestra política."
+        },
+        "8": {
+          "title": "Limitación de responsabilidad",
+          "body": "Flowix no será responsable de daños indirectos, incidentales o consecuentes que resulten del uso del servicio. No garantizamos que el servicio sea ininterrumpido o esté libre de errores."
+        },
+        "9": {
+          "title": "Terminación",
+          "body": "Podemos suspender o dar de baja tu cuenta si violás estos términos. Podés cancelar tu cuenta en cualquier momento desde la configuración de tu perfil."
+        },
+        "10": {
+          "title": "Cambios en los términos",
+          "body": "Nos reservamos el derecho de modificar estos términos. Los cambios significativos se notifican por email con al menos 30 días de anticipación."
+        },
+        "11": {
+          "title": "Contacto",
+          "body": "Si tenés preguntas sobre estos términos, escribinos a",
+          "email": "legal@basilioalvarez.com"
+        }
+      }
+    }
+  }
+}

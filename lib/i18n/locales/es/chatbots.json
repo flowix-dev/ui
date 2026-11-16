@@ -1,0 +1,74 @@
+{
+  "chatbots": {
+    "list": {
+      "title": "Chatbots",
+      "new": "+ Nuevo chatbot",
+      "loading": "Cargando…",
+      "empty": "Todavía no hay chatbots. Creá uno con su prompt, modelo, tools y configuración del widget para incrustarlo en tu página.",
+      "emptyCta": "Crear tu primer chatbot",
+      "confirmDelete": "¿Eliminar \"{name}\"?",
+      "deleteError": "No se pudo eliminar el chatbot.",
+      "widgetColor": "Color del widget",
+      "toolsCount": {
+        "one": "{count} tool",
+        "other": "{count} tools"
+      },
+      "filesCount": {
+        "one": "{count} archivo",
+        "other": "{count} archivos"
+      },
+      "acceptsFiles": "Sube archivos",
+      "test": "Probar",
+      "code": "Código"
+    },
+    "form": {
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Asistente de ventas",
+      "systemPrompt": "Prompt inicial",
+      "systemPromptPlaceholder": "Ej. Sos el asistente de ventas de mi tienda. Respondé con tono cercano y ayudá a resolver dudas.",
+      "model": "Modelo",
+      "welcomeMessage": "Mensaje de bienvenida",
+      "welcomeMessagePlaceholder": "Ej. ¡Hola! ¿En qué puedo ayudarte?",
+      "inputPlaceholder": "Placeholder del input",
+      "defaultPlaceholder": "Escribí tu consulta…",
+      "toolsSection": "Tools disponibles (solo tools seguras)",
+      "toolsEmpty": "No hay tools seguras disponibles.",
+      "toolsLoad": "Cargar tools disponibles",
+      "toolsHint": "Solo se muestran tools seguras que no usan tus credenciales ni acceden a datos internos.",
+      "allowFileUpload": "Permitir subir archivos en la conversación",
+      "filesTitle": "Archivos de conocimiento",
+      "filesHint": "Subí archivos que el chatbot usará como referencia para responder.",
+      "domainsTitle": "Dominios permitidos (uno por línea)",
+      "domainsPlaceholder": "https://mipagina.com\nhttps://app.mipagina.com",
+      "domainsHint": "Si se deja vacío, el chatbot se puede incrustar en cualquier dominio.",
+      "primaryColor": "Color principal",
+      "position": "Posición del widget",
+      "positionRight": "Abajo a la derecha",
+      "positionLeft": "Abajo a la izquierda",
+      "autoOpen": "Abrir automáticamente",
+      "poweredBy": "Mostrar \"Powered by Flowix\"",
+      "uploadFile": "Subir archivo",
+      "saveChanges": "Guardar cambios",
+      "create": "Crear chatbot",
+      "saveError": "No se pudo guardar el chatbot.",
+      "uploadError": "No se pudo subir el archivo.",
+      "deleteError": "No se pudo eliminar el archivo."
+    },
+    "embed": {
+      "title": "Código para incrustar",
+      "instructionsBefore": "Pegá este snippet justo antes de cerrar el",
+      "instructionsAfter": " de tu página. El widget cargará automáticamente.",
+      "publicToken": "Token público:",
+      "regenerateToken": "Regenerar token",
+      "confirmRegenerate": "Al regenerar el token, el snippet actual dejará de funcionar y deberás actualizarlo en tu página. ¿Continuar?",
+      "regenerated": "Token regenerado. Actualizá el snippet en tu página.",
+      "regenerateError": "No se pudo regenerar el token",
+      "copyError": "No se pudo copiar el snippet"
+    },
+    "detail": {
+      "back": "← Chatbots",
+      "fallbackName": "Chatbot",
+      "chatsList": "Lista de chats"
+    }
+  }
+}

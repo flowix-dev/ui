@@ -1,0 +1,37 @@
+{
+  "assistants": {
+    "list": {
+      "title": "Assistants",
+      "new": "+ New assistant",
+      "empty": "No assistants yet. Create one with its prompt, model and knowledge files.",
+      "emptyCta": "Create your first assistant",
+      "files": {
+        "one": "{count} file",
+        "other": "{count} files"
+      },
+      "chat": "Chat",
+      "confirmDelete": "Delete \"{name}\"?",
+      "deleteError": "Could not delete the assistant."
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "E.g. Spanish support",
+      "prompt": "Initial prompt",
+      "promptPlaceholder": "E.g. You're a support assistant who answers in a friendly, clear tone.",
+      "model": "Model",
+      "filesLabel": "Knowledge files",
+      "uploadFile": "+ Upload file",
+      "filesHint": "Text, CSV, PDF, Office and images. They are indexed automatically so the assistant can use them.",
+      "saveFirst": "Save the assistant before uploading files to it.",
+      "saveChanges": "Save changes",
+      "create": "Create assistant",
+      "saveError": "Could not save the assistant.",
+      "uploadError": "Could not upload the file.",
+      "deleteError": "Could not delete the file."
+    },
+    "detail": {
+      "back": "← Assistants",
+      "fallback": "Assistant"
+    }
+  }
+}

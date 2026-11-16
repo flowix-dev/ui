@@ -9,6 +9,7 @@ import ChatWindow from "@/components/chat/ChatWindow";
 import { chatbotsApi } from "@/lib/api";
 import { Chatbot } from "@/lib/types";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   beginStream,
   clearCurrentChat,
@@ -33,6 +34,7 @@ export default function ChatbotChatPage() {
   const params = useParams();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
   const chatbotId = params.id as string;
 
   const [chatbot, setChatbot] = useState<Chatbot | null>(null);
@@ -155,17 +157,17 @@ export default function ChatbotChatPage() {
             onClick={() => router.push("/chatbots")}
             className="cursor-pointer text-sm text-link hover:underline"
           >
-            ← Chatbots
+            {t("chatbots.detail.back")}
           </button>
           <span className="text-muted">/</span>
           <h1 className="truncate text-display text-base text-ink">
-            {chatbot?.name ?? "Chatbot"}
+            {chatbot?.name ?? t("chatbots.detail.fallbackName")}
           </h1>
           <button
             onClick={() => setMobileSidebarOpen((v) => !v)}
             className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-body hover:bg-surface-strong md:hidden"
-            title="Lista de chats"
-            aria-label="Lista de chats"
+            title={t("chatbots.detail.chatsList")}
+            aria-label={t("chatbots.detail.chatsList")}
           >
             <svg
               viewBox="0 0 24 24"

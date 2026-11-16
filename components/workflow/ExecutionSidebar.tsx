@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WorkflowNode, NodeExecutionStatus } from "@/lib/types";
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   setNodeStatus,
   setExecutionRunning,
@@ -55,6 +56,7 @@ export default function ExecutionSidebar({
   nodes,
 }: ExecutionSidebarProps) {
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
   const { currentExecution, nodeStatuses, running } = useAppSelector(
     (s) => s.execution,
   );
@@ -162,7 +164,9 @@ export default function ExecutionSidebar({
   return (
     <div className="flex w-72 shrink-0 flex-col border-l border-hairline-strong bg-surface-card">
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
-        <h3 className="text-display text-sm text-ink">Ejecución</h3>
+        <h3 className="text-display text-sm text-ink">
+          {t("workflows.execution.title")}
+        </h3>
         <button
           onClick={onClose}
           className="cursor-pointer text-lg leading-none text-muted hover:text-ink"
@@ -185,7 +189,9 @@ export default function ExecutionSidebar({
             }`}
           />
           <span className="text-sm font-medium capitalize text-ink">
-            {currentExecution?.status || "idle"}
+            {currentExecution
+              ? t(`common.statusLabels.${currentExecution.status}`)
+              : t("common.status.idle")}
           </span>
         </div>
         {currentExecution?.duration != null && (
@@ -203,7 +209,7 @@ export default function ExecutionSidebar({
       <div className="flex-1 overflow-y-auto">
         {nodes.length === 0 ? (
           <div className="px-4 py-6 text-center text-xs text-muted">
-            Sin nodos en el workflow
+            {t("workflows.execution.noNodes")}
           </div>
         ) : (
           nodes.map((node) => {
@@ -233,9 +239,12 @@ export default function ExecutionSidebar({
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="truncate text-sm font-medium text-ink">
-                      {node.name || `Node ${node.id}`}
+                      {node.name ||
+                        t("workflows.execution.nodeFallback", { id: node.id })}
                     </p>
-                    <p className="text-xs text-muted capitalize">{status}</p>
+                    <p className="text-xs text-muted capitalize">
+                      {t(`common.statusLabels.${status}`)}
+                    </p>
                   </div>
                   {error && (
                     <span className="text-xs text-semantic-error">✕</span>
@@ -252,7 +261,9 @@ export default function ExecutionSidebar({
                 {isExpanded && (
                   <div className="space-y-3 px-4 pb-3">
                     {execs.length === 0 ? (
-                      <p className="text-xs text-muted">Sin ejecuciones</p>
+                      <p className="text-xs text-muted">
+                        {t("workflows.execution.noExecutions")}
+                      </p>
                     ) : (
                       execs.map((e, idx) => (
                         <div
@@ -260,7 +271,10 @@ export default function ExecutionSidebar({
                           className="rounded border border-hairline bg-canvas-soft p-2"
                         >
                           <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
-                            Iteración {idx + 1} — {e.status}
+                            {t("workflows.execution.iteration", {
+                              index: idx + 1,
+                              status: t(`common.statusLabels.${e.status}`),
+                            })}
                             {e.duration != null
                               ? ` · ${(e.duration / 1000).toFixed(2)}s`
                               : ""}
@@ -272,13 +286,13 @@ export default function ExecutionSidebar({
                           )}
                           <div className="mb-1">
                             <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
-                              Entradas
+                              {t("workflows.execution.inputs")}
                             </p>
                             <JsonBlock data={e.inputData} />
                           </div>
                           <div>
                             <p className="mb-1 text-[10px] uppercase tracking-wide text-muted">
-                              Salidas
+                              {t("workflows.execution.outputs")}
                             </p>
                             <JsonBlock data={e.outputData} />
                           </div>

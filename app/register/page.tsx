@@ -8,6 +8,8 @@ import { register, clearError } from "@/store/authSlice";
 import { connectPuter } from "@/lib/puter";
 import { FlowixLogo } from "@/components/marketing/icons";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-hairline-strong bg-surface-card px-4 text-sm text-ink placeholder:text-muted-soft focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
@@ -16,6 +18,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector((s) => s.auth);
+  const { t } = useI18n();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -41,9 +44,7 @@ export default function RegisterPage() {
       router.push("/dashboard");
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo conectar con Puter",
+        error instanceof Error ? error.message : t("auth.errors.connectPuter"),
       );
     } finally {
       setConnectingPuter(false);
@@ -56,7 +57,8 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="fixed right-4 top-4">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <div className="w-full max-w-sm">
@@ -71,11 +73,10 @@ export default function RegisterPage() {
           {registered ? (
             <div className="text-center">
               <h1 className="text-display text-[1.5rem] text-ink">
-                Cuenta creada
+                {t("auth.register.createdTitle")}
               </h1>
               <p className="mt-1 text-sm text-body">
-                Conectá tu cuenta de Puter para usar los modelos de IA. Cada
-                usuario cubre su propio consumo.
+                {t("auth.register.createdSubtitle")}
               </p>
 
               <button
@@ -85,8 +86,8 @@ export default function RegisterPage() {
                 className="btn-primary mt-6 w-full disabled:opacity-50"
               >
                 {connectingPuter
-                  ? "Conectando…"
-                  : "Crear / conectar cuenta de Puter"}
+                  ? t("auth.register.connectingPuter")
+                  : t("auth.register.connectPuter")}
               </button>
 
               <button
@@ -94,16 +95,16 @@ export default function RegisterPage() {
                 onClick={skipPuter}
                 className="mt-3 w-full text-sm text-muted hover:text-ink cursor-pointer"
               >
-                Omitir por ahora
+                {t("auth.register.skip")}
               </button>
             </div>
           ) : (
             <>
               <h1 className="text-display text-[1.5rem] text-ink">
-                Crear cuenta
+                {t("auth.register.title")}
               </h1>
               <p className="mt-1 text-sm text-body">
-                Empieza a automatizar en menos de un minuto.
+                {t("auth.register.subtitle")}
               </p>
 
               {error && (
@@ -112,7 +113,7 @@ export default function RegisterPage() {
                   <button
                     onClick={() => dispatch(clearError())}
                     className="font-semibold text-muted hover:text-ink cursor-pointer"
-                    aria-label="Cerrar"
+                    aria-label={t("auth.closeAlert")}
                   >
                     &times;
                   </button>
@@ -123,7 +124,7 @@ export default function RegisterPage() {
                 <div className="flex gap-3">
                   <div className="flex-1">
                     <label className="mb-1 block text-sm font-medium text-ink">
-                      Nombre
+                      {t("auth.register.firstName")}
                     </label>
                     <input
                       type="text"
@@ -135,7 +136,7 @@ export default function RegisterPage() {
                   </div>
                   <div className="flex-1">
                     <label className="mb-1 block text-sm font-medium text-ink">
-                      Apellidos
+                      {t("auth.register.lastName")}
                     </label>
                     <input
                       type="text"
@@ -163,7 +164,7 @@ export default function RegisterPage() {
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-ink">
-                    Contraseña
+                    {t("auth.register.password")}
                   </label>
                   <input
                     type="password"
@@ -172,7 +173,7 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className={inputClassName}
-                    placeholder="Al menos 8 caracteres"
+                    placeholder={t("auth.register.passwordPlaceholder")}
                   />
                 </div>
 
@@ -181,14 +182,16 @@ export default function RegisterPage() {
                   disabled={loading}
                   className="btn-primary w-full disabled:opacity-50"
                 >
-                  {loading ? "Creando cuenta…" : "Crear cuenta"}
+                  {loading
+                    ? t("auth.register.submitting")
+                    : t("auth.register.submit")}
                 </button>
               </form>
 
               <p className="mt-6 text-center text-sm text-body">
-                ¿Ya tienes cuenta?{" "}
+                {t("auth.register.haveAccount")}{" "}
                 <Link href="/login" className="text-link hover:underline">
-                  Inicia sesión
+                  {t("auth.register.loginLink")}
                 </Link>
               </p>
             </>

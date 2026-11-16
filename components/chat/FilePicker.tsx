@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { chatApi } from "@/lib/api";
 import { ChatFile } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface FilePickerProps {
   chatId: string;
@@ -15,6 +16,7 @@ export default function FilePicker({
   files,
   onChange,
 }: FilePickerProps) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -58,7 +60,7 @@ export default function FilePicker({
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-body hover:bg-surface-strong hover:text-ink disabled:opacity-50 cursor-pointer"
-        title="Subir archivos"
+        title={t("chat.files.upload")}
       >
         {uploading ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-body border-t-transparent" />
@@ -88,7 +90,7 @@ export default function FilePicker({
                 type="button"
                 onClick={() => removeFile(file._id)}
                 className="ml-0.5 text-muted hover:text-ink cursor-pointer"
-                title="Quitar"
+                title={t("common.actions.remove")}
               >
                 ×
               </button>

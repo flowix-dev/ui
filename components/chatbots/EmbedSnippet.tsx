@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Chatbot } from "@/lib/types";
 import { chatbotsApi } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface EmbedSnippetProps {
   chatbot: Chatbot;
 }
 
 export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
 
@@ -20,24 +22,20 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      alert("No se pudo copiar el snippet");
+      alert(t("chatbots.embed.copyError"));
     }
   };
 
   const handleRegenerate = async () => {
-    if (
-      !confirm(
-        "Al regenerar el token, el snippet actual dejará de funcionar y deberás actualizarlo en tu página. ¿Continuar?",
-      )
-    ) {
+    if (!confirm(t("chatbots.embed.confirmRegenerate"))) {
       return;
     }
     setRegenerating(true);
     try {
       await chatbotsApi.regenerateToken(chatbot._id);
-      alert("Token regenerado. Actualizá el snippet en tu página.");
+      alert(t("chatbots.embed.regenerated"));
     } catch {
-      alert("No se pudo regenerar el token");
+      alert(t("chatbots.embed.regenerateError"));
     } finally {
       setRegenerating(false);
     }
@@ -47,10 +45,10 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
     <div className="rounded-lg border border-hairline-strong bg-surface-card p-5 shadow-soft">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-display text-sm font-semibold text-ink">
-          Código para incrustar
+          {t("chatbots.embed.title")}
         </h3>
         <button onClick={copy} className="btn-secondary">
-          {copied ? "¡Copiado!" : "Copiar"}
+          {copied ? t("common.actions.copied") : t("common.actions.copy")}
         </button>
       </div>
 
@@ -59,14 +57,14 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
       </pre>
 
       <p className="mt-3 text-xs text-muted">
-        Pegá este snippet justo antes de cerrar el{" "}
-        <code className="rounded bg-surface-strong px-1">&lt;/body&gt;</code> de
-        tu página. El widget cargará automáticamente.
+        {t("chatbots.embed.instructionsBefore")}{" "}
+        <code className="rounded bg-surface-strong px-1">&lt;/body&gt;</code>{" "}
+        {t("chatbots.embed.instructionsAfter")}
       </p>
 
       <div className="mt-4 flex items-center gap-3 border-t border-hairline pt-3">
         <span className="text-xs text-muted">
-          Token público:{" "}
+          {t("chatbots.embed.publicToken")}{" "}
           <code className="rounded bg-surface-strong px-1 font-mono">
             {chatbot.publicToken.slice(0, 12)}…
           </code>
@@ -76,7 +74,9 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
           disabled={regenerating}
           className="ml-auto text-xs text-semantic-error hover:underline cursor-pointer"
         >
-          {regenerating ? "Regenerando…" : "Regenerar token"}
+          {regenerating
+            ? t("common.actions.regenerating")
+            : t("chatbots.embed.regenerateToken")}
         </button>
       </div>
     </div>

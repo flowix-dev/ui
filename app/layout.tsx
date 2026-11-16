@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import { cookies } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import AppProvider from "@/components/AppProvider";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_COOKIE,
+  normalizeLanguage,
+} from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/messages";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -17,32 +24,48 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Flowix — Automatización, asistentes y chat con IA",
-  description:
-    "Crea workflows de automatización, asistentes y chatbots, y chatea con los modelos más avanzados desde una sola plataforma.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const cookieStore = await cookies();
+  const language =
+    normalizeLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value) ??
+    DEFAULT_LANGUAGE;
+  const common = dictionaries[language].common as {
+    meta: { title: string; description: string };
+  };
+  return {
+    title: common.meta.title,
+    description: common.meta.description,
+  };
+}
 
 const THEME_INIT = `(function(){try{var t=localStorage.getItem("flowix-theme");var dark=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(dark){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const initialLanguage =
+    normalizeLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value) ??
+    DEFAULT_LANGUAGE;
+
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={initialLanguage} suppressHydrationWarning>
+      <head>
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}
       >
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: THEME_INIT }}
-        />
-        <ThemeProvider>
-          <AppProvider>{children}</AppProvider>
-        </ThemeProvider>
+        <LanguageProvider initialLanguage={initialLanguage}>
+          <ThemeProvider>
+            <AppProvider>{children}</AppProvider>
+          </ThemeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

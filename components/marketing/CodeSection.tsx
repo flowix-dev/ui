@@ -1,13 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import SectionHeading from "./SectionHeading";
 import { ArrowRightIcon, CheckIcon } from "./icons";
 
-const POINTS = [
-  "Disparadores: horarios, webhooks y eventos",
-  "Nodos de IA: chat, resumen y clasificación",
-  "Integraciones: HTTP, S3, SQS y email",
-  "Ejecuciones con logs, reintentos y estado en vivo",
-];
+const POINT_KEYS = ["triggers", "aiNodes", "integrations", "executions"];
 
 interface SnippetToken {
   text: string;
@@ -103,31 +101,33 @@ function CodeMock() {
 }
 
 export default function CodeSection() {
+  const { t } = useI18n();
+
   return (
     <section className="border-t border-hairline bg-canvas-soft">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
         <div>
           <SectionHeading
             align="left"
-            eyebrow="Cómo funciona"
-            title="Tu flujo, en el editor visual o en código"
-            description="Cada workflow es un documento versionable que puedes construir arrastrando nodos, generar con IA o editar a mano."
+            eyebrow={t("marketing.code.eyebrow")}
+            title={t("marketing.code.title")}
+            description={t("marketing.code.description")}
           />
           <ul className="mt-8 space-y-3">
-            {POINTS.map((point) => (
+            {POINT_KEYS.map((key) => (
               <li
-                key={point}
+                key={key}
                 className="flex items-center gap-3 text-sm text-body"
               >
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-strong">
                   <CheckIcon className="h-3 w-3 text-ink" />
                 </span>
-                {point}
+                {t(`marketing.code.points.${key}`)}
               </li>
             ))}
           </ul>
           <Link href="/register" className="btn-secondary mt-9">
-            Construir mi primer workflow
+            {t("marketing.code.cta")}
             <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>

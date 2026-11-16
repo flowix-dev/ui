@@ -1,0 +1,37 @@
+{
+  "assistants": {
+    "list": {
+      "title": "Asistentes",
+      "new": "+ Nuevo asistente",
+      "empty": "Todavía no hay asistentes. Creá uno con su prompt, modelo y archivos de conocimiento.",
+      "emptyCta": "Crear tu primer asistente",
+      "files": {
+        "one": "{count} archivo",
+        "other": "{count} archivos"
+      },
+      "chat": "Chatear",
+      "confirmDelete": "¿Eliminar \"{name}\"?",
+      "deleteError": "No se pudo eliminar el asistente."
+    },
+    "form": {
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Soporte en español",
+      "prompt": "Prompt inicial",
+      "promptPlaceholder": "Ej. Sos un asistente de soporte que responde con tono cercano y claro.",
+      "model": "Modelo",
+      "filesLabel": "Archivos de conocimiento",
+      "uploadFile": "+ Subir archivo",
+      "filesHint": "Texto, CSV, PDF, Office e imágenes. Se indexan automáticamente para que el asistente los use.",
+      "saveFirst": "Guardá el asistente para poder subirle archivos.",
+      "saveChanges": "Guardar cambios",
+      "create": "Crear asistente",
+      "saveError": "No se pudo guardar el asistente.",
+      "uploadError": "No se pudo subir el archivo.",
+      "deleteError": "No se pudo eliminar el archivo."
+    },
+    "detail": {
+      "back": "← Asistentes",
+      "fallback": "Asistente"
+    }
+  }
+}

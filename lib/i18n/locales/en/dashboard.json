@@ -1,0 +1,24 @@
+{
+  "dashboard": {
+    "greeting": "Hey, {name}.",
+    "executionsTotal": {
+      "one": "{count} execution in total. Choose where to go next.",
+      "other": "{count} executions in total. Choose where to go next."
+    },
+    "runWorkflow": {
+      "title": "Run a workflow",
+      "body": "Pick and run an automation."
+    },
+    "history": {
+      "title": "View history",
+      "body": "Review all your past executions."
+    },
+    "recent": {
+      "title": "Recent executions",
+      "loading": "Loading…",
+      "empty": "No executions yet. Run a workflow to get started.",
+      "viewAll": "View all executions →",
+      "workflowFallback": "Workflow"
+    }
+  }
+}

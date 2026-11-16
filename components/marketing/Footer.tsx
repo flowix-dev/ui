@@ -1,31 +1,36 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { FlowixLogo } from "./icons";
 
 interface FooterColumn {
-  title: string;
-  links: Array<{ label: string; href: string }>;
+  id: string;
+  links: Array<{ labelKey: string; href: string }>;
 }
 
 const COLUMNS: FooterColumn[] = [
   {
-    title: "Producto",
+    id: "product",
     links: [
-      { label: "Workflows", href: "#workflows" },
-      { label: "Asistentes", href: "#asistentes" },
-      { label: "Chatbots", href: "#chatbots" },
-      { label: "Modelos", href: "#modelos" },
+      { labelKey: "workflows", href: "#workflows" },
+      { labelKey: "assistants", href: "#asistentes" },
+      { labelKey: "chatbots", href: "#chatbots" },
+      { labelKey: "models", href: "#modelos" },
     ],
   },
   {
-    title: "Legal",
+    id: "legal",
     links: [
-      { label: "Privacidad", href: "/privacy" },
-      { label: "Términos", href: "/terms" },
+      { labelKey: "privacy", href: "/privacy" },
+      { labelKey: "terms", href: "/terms" },
     ],
   },
 ];
 
 export default function Footer() {
+  const { t } = useI18n();
+
   return (
     <footer className="border-t border-hairline bg-canvas">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -34,26 +39,27 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-2">
               <FlowixLogo />
               <span className="text-display text-base font-semibold text-ink">
-                Flowix
+                {t("common.appName")}
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-body">
-              Automatización, asistentes y chat con IA para equipos que
-              prefieren construir rápido.
+              {t("marketing.footer.tagline")}
             </p>
           </div>
 
           {COLUMNS.map((column) => (
-            <div key={column.title}>
-              <h3 className="text-sm font-semibold text-ink">{column.title}</h3>
+            <div key={column.id}>
+              <h3 className="text-sm font-semibold text-ink">
+                {t(`marketing.footer.columns.${column.id}`)}
+              </h3>
               <ul className="mt-4 space-y-3">
                 {column.links.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.labelKey}>
                     <Link
                       href={link.href}
                       className="text-sm text-body transition hover:text-ink"
                     >
-                      {link.label}
+                      {t(`marketing.footer.links.${link.labelKey}`)}
                     </Link>
                   </li>
                 ))}
@@ -64,11 +70,11 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-hairline pt-8 sm:flex-row">
           <p className="text-xs text-muted">
-            © {new Date().getFullYear()} Flowix. Todos los derechos reservados.
+            {t("marketing.footer.copyright", {
+              year: new Date().getFullYear(),
+            })}
           </p>
-          <p className="text-xs text-muted">
-            Hecho para equipos que construyen rápido.
-          </p>
+          <p className="text-xs text-muted">{t("marketing.footer.madeFor")}</p>
         </div>
       </div>
     </footer>

@@ -9,6 +9,7 @@ import ChatWindow from "@/components/chat/ChatWindow";
 import { assistantsApi } from "@/lib/api";
 import { Assistant } from "@/lib/types";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   beginStream,
   clearCurrentChat,
@@ -33,6 +34,7 @@ export default function AssistantChatPage() {
   const params = useParams();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
   const assistantId = params.id as string;
 
   const [assistant, setAssistant] = useState<Assistant | null>(null);
@@ -155,17 +157,17 @@ export default function AssistantChatPage() {
             onClick={() => router.push("/assistants")}
             className="cursor-pointer text-sm text-link hover:underline"
           >
-            ← Asistentes
+            {t("assistants.detail.back")}
           </button>
           <span className="text-muted">/</span>
           <h1 className="truncate text-display text-base text-ink">
-            {assistant?.name ?? "Asistente"}
+            {assistant?.name ?? t("assistants.detail.fallback")}
           </h1>
           <button
             onClick={() => setMobileSidebarOpen((v) => !v)}
             className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-body hover:bg-surface-strong md:hidden"
-            title="Lista de chats"
-            aria-label="Lista de chats"
+            title={t("chat.window.chatList")}
+            aria-label={t("chat.window.chatList")}
           >
             <svg
               viewBox="0 0 24 24"

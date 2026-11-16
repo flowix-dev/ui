@@ -7,6 +7,8 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { login, clearError } from "@/store/authSlice";
 import { FlowixLogo } from "@/components/marketing/icons";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-hairline-strong bg-surface-card px-4 text-sm text-ink placeholder:text-muted-soft focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
@@ -15,6 +17,7 @@ export default function LoginPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector((s) => s.auth);
+  const { t } = useI18n();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +32,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="fixed right-4 top-4">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <div className="w-full max-w-sm">
@@ -42,11 +46,9 @@ export default function LoginPage() {
 
         <div className="rounded-lg border border-hairline-strong bg-surface-card p-8">
           <h1 className="text-display text-[1.5rem] text-ink">
-            Iniciar sesión
+            {t("auth.login.title")}
           </h1>
-          <p className="mt-1 text-sm text-body">
-            Accede a tu cuenta para seguir automatizando.
-          </p>
+          <p className="mt-1 text-sm text-body">{t("auth.login.subtitle")}</p>
 
           {error && (
             <div className="mt-4 flex items-start justify-between gap-2 rounded-md border border-semantic-error bg-canvas-soft p-3 text-sm text-ink">
@@ -54,7 +56,7 @@ export default function LoginPage() {
               <button
                 onClick={() => dispatch(clearError())}
                 className="font-semibold text-muted hover:text-ink cursor-pointer"
-                aria-label="Cerrar"
+                aria-label={t("auth.closeAlert")}
               >
                 &times;
               </button>
@@ -64,7 +66,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label className="mb-1 block text-sm font-medium text-ink">
-                Email
+                {t("auth.login.email")}
               </label>
               <input
                 type="email"
@@ -78,7 +80,7 @@ export default function LoginPage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-ink">
-                Contraseña
+                {t("auth.login.password")}
               </label>
               <input
                 type="password"
@@ -95,14 +97,14 @@ export default function LoginPage() {
               disabled={loading}
               className="btn-primary w-full disabled:opacity-50"
             >
-              {loading ? "Entrando…" : "Iniciar sesión"}
+              {loading ? t("auth.login.submitting") : t("auth.login.submit")}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-body">
-            ¿No tienes cuenta?{" "}
+            {t("auth.login.noAccount")}{" "}
             <Link href="/register" className="text-link hover:underline">
-              Regístrate
+              {t("auth.login.registerLink")}
             </Link>
           </p>
         </div>

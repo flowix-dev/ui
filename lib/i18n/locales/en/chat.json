@@ -1,0 +1,37 @@
+{
+  "chat": {
+    "sidebar": {
+      "newChat": "+ New chat",
+      "empty": "You don't have any chats yet",
+      "confirmDelete": "Delete this chat?",
+      "deleteTitle": "Delete chat",
+      "now": "Just now",
+      "minutesAgo": "{minutes} min ago",
+      "hoursAgo": "{hours} h ago"
+    },
+    "window": {
+      "chatList": "Chat list",
+      "titleFallback": "Chat"
+    },
+    "empty": {
+      "createChat": "Create a chat to get started",
+      "startConversation": "Start a conversation",
+      "body": "Ask it anything, upload files, or ask it to run a tool such as summing numbers, fetching a URL, or sending an email."
+    },
+    "composer": {
+      "placeholder": "Type a message…",
+      "hint": "Enter to send · Shift+Enter for a new line"
+    },
+    "files": {
+      "upload": "Upload files"
+    },
+    "tool": {
+      "arguments": "Arguments",
+      "error": "Error",
+      "result": "Result"
+    },
+    "model": {
+      "label": "Model"
+    }
+  }
+}

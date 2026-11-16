@@ -5,13 +5,25 @@ import { useRouter } from "next/navigation";
 import MobileNav from "./MobileNav";
 import PuterUsageBadge from "./PuterUsageBadge";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { logout } from "@/store/authSlice";
+
+const NAV_LINKS = [
+  { href: "/dashboard", key: "nav.links.dashboard" },
+  { href: "/workflows", key: "nav.links.workflows" },
+  { href: "/assistants", key: "nav.links.assistants" },
+  { href: "/chatbots", key: "nav.links.chatbots" },
+  { href: "/chat", key: "nav.links.chat" },
+  { href: "/executions", key: "nav.links.executions" },
+];
 
 export default function Navbar() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((s) => s.auth);
+  const { t } = useI18n();
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -27,49 +39,23 @@ export default function Navbar() {
               href="/dashboard"
               className="text-display text-base font-semibold text-ink"
             >
-              Flowix
+              {t("common.appName")}
             </Link>
             <div className="hidden items-center gap-6 md:flex">
-              <Link
-                href="/dashboard"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/workflows"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Workflows
-              </Link>
-              <Link
-                href="/assistants"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Asistentes
-              </Link>
-              <Link
-                href="/chatbots"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Chatbots
-              </Link>
-              <Link
-                href="/chat"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Chat
-              </Link>
-              <Link
-                href="/executions"
-                className="text-sm font-medium text-body hover:text-ink"
-              >
-                Executions
-              </Link>
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm font-medium text-body hover:text-ink"
+                >
+                  {t(link.key)}
+                </Link>
+              ))}
             </div>
           </div>
 
           <div className="flex items-center gap-4">
+            <LanguageToggle />
             <ThemeToggle />
             <Link
               href="/profile"
@@ -82,7 +68,7 @@ export default function Navbar() {
               onClick={handleLogout}
               className="text-sm font-medium text-body hover:text-ink cursor-pointer"
             >
-              Sign out
+              {t("nav.signOut")}
             </button>
           </div>
         </div>

@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchUserExecutions } from "@/store/executionSlice";
 
 export default function ExecutionsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { t, language } = useI18n();
   const { executions, total, loading, limit } = useAppSelector(
     (s) => s.execution,
   );
@@ -43,15 +45,17 @@ export default function ExecutionsPage() {
       <Navbar />
       <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-8">
         <h1 className="text-display text-2xl text-ink">
-          Historial de ejecuciones
+          {t("executions.list.title")}
         </h1>
         <div className="mt-3 w-16 flow-line" aria-hidden="true" />
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-muted">Cargando…</div>
+          <div className="py-12 text-center text-sm text-muted">
+            {t("executions.list.loading")}
+          </div>
         ) : executions.length === 0 ? (
           <div className="py-12 text-center text-sm text-muted">
-            No hay ejecuciones todavía.
+            {t("executions.list.empty")}
           </div>
         ) : (
           <>
@@ -60,19 +64,19 @@ export default function ExecutionsPage() {
                 <thead>
                   <tr className="border-b border-hairline bg-canvas-soft">
                     <th className="px-6 py-3 text-left text-sm font-medium text-muted">
-                      Workflow
+                      {t("executions.list.table.workflow")}
                     </th>
                     <th className="px-6 py-3 text-left text-sm font-medium text-muted">
-                      Estado
+                      {t("executions.list.table.status")}
                     </th>
                     <th className="px-6 py-3 text-left text-sm font-medium text-muted">
-                      Inicio
+                      {t("executions.list.table.start")}
                     </th>
                     <th className="px-6 py-3 text-left text-sm font-medium text-muted">
-                      Duración
+                      {t("executions.list.table.duration")}
                     </th>
                     <th className="px-6 py-3 text-left text-sm font-medium text-muted">
-                      Disparo
+                      {t("executions.list.table.trigger")}
                     </th>
                   </tr>
                 </thead>
@@ -87,17 +91,17 @@ export default function ExecutionsPage() {
                         {typeof exec.workflowId === "object" &&
                         exec.workflowId !== null
                           ? (exec.workflowId as { name: string }).name
-                          : "Workflow"}
+                          : t("dashboard.recent.workflowFallback")}
                       </td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor(exec.status)}`}
                         >
-                          {exec.status}
+                          {t(`common.statusLabels.${exec.status}`)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-body">
-                        {new Date(exec.startedAt).toLocaleString()}
+                        {new Date(exec.startedAt).toLocaleString(language)}
                       </td>
                       <td className="px-6 py-4 text-sm text-body">
                         {exec.duration
@@ -105,7 +109,7 @@ export default function ExecutionsPage() {
                           : "-"}
                       </td>
                       <td className="px-6 py-4 text-sm text-body">
-                        {exec.triggerType}
+                        {t(`executions.triggers.${exec.triggerType}`)}
                       </td>
                     </tr>
                   ))}
@@ -120,17 +124,20 @@ export default function ExecutionsPage() {
                   onClick={() => setCurrentPage((p) => p - 1)}
                   className="btn-secondary disabled:opacity-50"
                 >
-                  Anterior
+                  {t("executions.list.pagination.previous")}
                 </button>
                 <span className="text-sm text-muted">
-                  Página {currentPage} de {totalPages}
+                  {t("executions.list.pagination.page", {
+                    current: currentPage,
+                    total: totalPages,
+                  })}
                 </span>
                 <button
                   disabled={currentPage >= totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
                   className="btn-secondary disabled:opacity-50"
                 >
-                  Siguiente
+                  {t("executions.list.pagination.next")}
                 </button>
               </div>
             )}

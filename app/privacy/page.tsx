@@ -2,16 +2,26 @@
 
 import Link from "next/link";
 import { FlowixLogo } from "@/components/marketing/icons";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
+import ThemeToggle from "@/components/theme/ThemeToggle";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 export default function PrivacyPage() {
+  const { t, language } = useI18n();
+
   return (
     <div className="min-h-screen bg-canvas text-ink">
+      <div className="fixed right-4 top-3 z-50 flex items-center gap-2">
+        <LanguageToggle />
+        <ThemeToggle />
+      </div>
+
       <header className="border-b border-hairline bg-canvas">
         <nav className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <FlowixLogo />
             <span className="text-display text-base font-semibold text-ink">
-              Flowix
+              {t("common.appName")}
             </span>
           </Link>
         </nav>
@@ -19,143 +29,104 @@ export default function PrivacyPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="text-display text-3xl font-semibold text-ink">
-          Política de Privacidad
+          {t("legal.privacy.title")}
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Última actualización: {new Date().toLocaleDateString("es-AR")}
+          {t("legal.lastUpdated", {
+            date: new Date().toLocaleDateString(
+              language === "es" ? "es-AR" : "en-US",
+            ),
+          })}
         </p>
 
         <div className="prose prose-sm mt-8 max-w-none space-y-6 text-body">
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              1. Información que recopilamos
+              {t("legal.privacy.sections.1.title")}
             </h2>
-            <p>
-              Recopilamos información que usted nos proporciona directamente al
-              crear una cuenta, usar nuestros servicios o comunicarse con
-              nosotros. Esto incluye:
-            </p>
+            <p>{t("legal.privacy.sections.1.body")}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>
-                Nombre, dirección de correo electrónico y contraseña al
-                registrarse.
-              </li>
-              <li>
-                Contenido de workflows, asistentes y chatbots que usted crea.
-              </li>
-              <li>
-                Archivos que sube para procesamiento (CVs, documentos, etc.).
-              </li>
-              <li>Mensajes enviados a chatbots y asistentes.</li>
-              <li>Información de facturación si adquiere un plan de pago.</li>
+              {(
+                ["account", "content", "files", "messages", "billing"] as const
+              ).map((key) => (
+                <li key={key}>{t(`legal.privacy.sections.1.items.${key}`)}</li>
+              ))}
             </ul>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              2. Uso de la información
+              {t("legal.privacy.sections.2.title")}
             </h2>
-            <p>Utilizamos su información para:</p>
+            <p>{t("legal.privacy.sections.2.body")}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Proveer, mantener y mejorar nuestros servicios.</li>
-              <li>Procesar sus workflows y ejecutar automatizaciones.</li>
-              <li>Enviar notificaciones sobre su cuenta y servicios.</li>
-              <li>Comunicarnos con usted para soporte técnico.</li>
-              <li>Prevenir fraude y abusos de la plataforma.</li>
+              {(
+                ["provide", "process", "notify", "support", "fraud"] as const
+              ).map((key) => (
+                <li key={key}>{t(`legal.privacy.sections.2.items.${key}`)}</li>
+              ))}
             </ul>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              3. Almacenamiento y seguridad
+              {t("legal.privacy.sections.3.title")}
             </h2>
-            <p>
-              Sus datos se almacenan en servidores seguros. Utilizamos
-              encriptación en tránsito (TLS) y en reposo. No vendemos ni
-              compartimos su información personal con terceros para fines de
-              marketing.
-            </p>
+            <p>{t("legal.privacy.sections.3.body")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              4. Servicios de terceros
+              {t("legal.privacy.sections.4.title")}
             </h2>
-            <p>
-              Utilizamos proveedores de servicios de terceros para operar
-              nuestra plataforma, incluyendo:
-            </p>
+            <p>{t("legal.privacy.sections.4.body")}</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>
-                Proveedores de infraestructura cloud (servidores, bases de
-                datos).
-              </li>
-              <li>
-                Proveedores de modelos de IA para procesar prompts y generar
-                respuestas.
-              </li>
-              <li>Servicios de email para notificaciones transaccionales.</li>
+              {(["cloud", "ai", "email"] as const).map((key) => (
+                <li key={key}>{t(`legal.privacy.sections.4.items.${key}`)}</li>
+              ))}
             </ul>
-            <p>
-              Estos proveedores acceden a su información únicamente para
-              realizar servicios en nuestro nombre y están obligados a
-              protegerla.
-            </p>
+            <p>{t("legal.privacy.sections.4.outro")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              5. Cookies
+              {t("legal.privacy.sections.5.title")}
             </h2>
-            <p>
-              Utilizamos cookies esenciales para mantener su sesión activa y
-              autenticarlo. No utilizamos cookies de rastreo publicitario.
-            </p>
+            <p>{t("legal.privacy.sections.5.body")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              6. Sus derechos
+              {t("legal.privacy.sections.6.title")}
             </h2>
-            <p>
-              Usted puede acceder, actualizar o eliminar su información personal
-              desde su perfil. También puede solicitar la exportación o
-              eliminación completa de sus datos contactándonos.
-            </p>
+            <p>{t("legal.privacy.sections.6.body")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              7. Retención de datos
+              {t("legal.privacy.sections.7.title")}
             </h2>
-            <p>
-              Conservamos su información mientras su cuenta esté activa. Si
-              elimina su cuenta, sus datos se eliminan de manera permanente
-              dentro de los 30 días.
-            </p>
+            <p>{t("legal.privacy.sections.7.body")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              8. Cambios en esta política
+              {t("legal.privacy.sections.8.title")}
             </h2>
-            <p>
-              Nos reservamos el derecho de actualizar esta política. Le
-              notificaremos por email sobre cambios significativos.
-            </p>
+            <p>{t("legal.privacy.sections.8.body")}</p>
           </section>
 
           <section>
             <h2 className="text-display text-xl font-semibold text-ink">
-              9. Contacto
+              {t("legal.privacy.sections.9.title")}
             </h2>
             <p>
-              Si tiene preguntas sobre esta política, contactenos a{" "}
+              {t("legal.privacy.sections.9.body")}{" "}
               <a
                 href="mailto:privacy@basilioalvarez.com"
                 className="text-link hover:underline"
               >
-                privacy@basilioalvarez.com
+                {t("legal.privacy.sections.9.email")}
               </a>
               .
             </p>

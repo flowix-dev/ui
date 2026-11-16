@@ -1,6 +1,8 @@
 "use client";
 
 import { Chat } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import type { Language } from "@/lib/i18n/config";
 
 interface ChatSidebarProps {
   chats: Chat[];
@@ -11,21 +13,25 @@ interface ChatSidebarProps {
   onDelete: (chatId: string) => void;
 }
 
-function timeLabel(date: string): string {
+function timeLabel(
+  date: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+  language: Language,
+): string {
   const value = new Date(date).getTime();
   const diff = Date.now() - value;
   const minutes = Math.floor(diff / 60000);
   if (minutes < 1) {
-    return "ahora";
+    return t("chat.sidebar.now");
   }
   if (minutes < 60) {
-    return `hace ${minutes} min`;
+    return t("chat.sidebar.minutesAgo", { minutes });
   }
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
-    return `hace ${hours} h`;
+    return t("chat.sidebar.hoursAgo", { hours });
   }
-  return new Date(date).toLocaleDateString();
+  return new Date(date).toLocaleDateString(language);
 }
 
 export default function ChatSidebar({
@@ -36,20 +42,24 @@ export default function ChatSidebar({
   onCreate,
   onDelete,
 }: ChatSidebarProps) {
+  const { t, language } = useI18n();
+
   return (
     <div className="flex h-full flex-col">
       <div className="p-3">
         <button onClick={onCreate} className="btn-primary w-full">
-          + Nuevo chat
+          {t("chat.sidebar.newChat")}
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-2 pb-3">
         {loading ? (
-          <p className="px-2 py-4 text-center text-sm text-muted">Cargando…</p>
+          <p className="px-2 py-4 text-center text-sm text-muted">
+            {t("common.actions.loading")}
+          </p>
         ) : chats.length === 0 ? (
           <p className="px-2 py-4 text-center text-sm text-muted">
-            Todavía no tienes chats
+            {t("chat.sidebar.empty")}
           </p>
         ) : (
           <ul className="space-y-0.5">
@@ -68,19 +78,19 @@ export default function ChatSidebar({
                         {chat.title}
                       </p>
                       <p className="text-[0.6875rem] text-muted">
-                        {timeLabel(chat.updatedAt)}
+                        {timeLabel(chat.updatedAt, t, language)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (confirm("¿Eliminar este chat?")) {
+                        if (confirm(t("chat.sidebar.confirmDelete"))) {
                           onDelete(chat._id);
                         }
                       }}
                       className="ml-2 shrink-0 rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 hover:text-semantic-error cursor-pointer"
-                      title="Eliminar chat"
+                      title={t("chat.sidebar.deleteTitle")}
                     >
                       <svg
                         viewBox="0 0 24 24"

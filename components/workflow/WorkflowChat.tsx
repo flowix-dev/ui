@@ -6,6 +6,7 @@ import {
   type WorkflowChatToolCall,
 } from "@/lib/workflowChatStream";
 import api from "@/lib/api";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface Message {
   _id: string;
@@ -29,6 +30,7 @@ export default function WorkflowChat({
   onWorkflowSwitched,
   onWorkflowUpdated,
 }: WorkflowChatProps) {
+  const { t } = useI18n();
   const [workflowId, setWorkflowId] = useState(initialWorkflowId);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -165,7 +167,7 @@ export default function WorkflowChat({
     <div className="flex h-full min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l border-hairline-strong bg-canvas-soft">
       <div className="flex items-center justify-between border-b border-hairline-strong px-4 py-2">
         <h3 className="text-display text-sm font-semibold text-ink">
-          Asistente
+          {t("workflows.chat.title")}
         </h3>
         <button
           onClick={onClose}
@@ -186,7 +188,7 @@ export default function WorkflowChat({
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 scroll-smooth">
         {messages.length === 0 && !sending && (
           <div className="flex h-full items-center justify-center text-center text-sm text-muted">
-            Pedile al asistente que cree o modifique tu workflow
+            {t("workflows.chat.empty")}
           </div>
         )}
 
@@ -245,7 +247,7 @@ export default function WorkflowChat({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Describí lo que querés hacer..."
+            placeholder={t("workflows.chat.placeholder")}
             rows={2}
             className="flex-1 resize-none rounded-md border border-hairline-strong bg-surface-card px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
@@ -254,7 +256,7 @@ export default function WorkflowChat({
             disabled={!input.trim() || sending}
             className="btn-primary cursor-pointer self-end disabled:opacity-50"
           >
-            Enviar
+            {t("common.actions.send")}
           </button>
         </div>
       </div>
@@ -263,6 +265,7 @@ export default function WorkflowChat({
 }
 
 function ToolCallCard({ toolCall }: { toolCall: WorkflowChatToolCall }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -284,14 +287,18 @@ function ToolCallCard({ toolCall }: { toolCall: WorkflowChatToolCall }) {
       {expanded && (
         <div className="mt-2 space-y-1">
           <div>
-            <span className="font-medium text-muted">Args: </span>
+            <span className="font-medium text-muted">
+              {t("workflows.chat.args")}{" "}
+            </span>
             <span className="font-mono text-body">
               {JSON.stringify(toolCall.arguments, null, 2)}
             </span>
           </div>
           {toolCall.output !== undefined && (
             <div>
-              <span className="font-medium text-muted">Output: </span>
+              <span className="font-medium text-muted">
+                {t("workflows.chat.output")}{" "}
+              </span>
               <span className="font-mono text-body">
                 {typeof toolCall.output === "string"
                   ? toolCall.output

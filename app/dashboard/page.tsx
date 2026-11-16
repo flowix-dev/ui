@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import PuterUsage from "@/components/layout/PuterUsage";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchUserExecutions } from "@/store/executionSlice";
 
 export default function DashboardPage() {
@@ -13,6 +14,7 @@ export default function DashboardPage() {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((s) => s.auth);
   const { executions, total, loading } = useAppSelector((s) => s.execution);
+  const { t, language } = useI18n();
 
   useEffect(() => {
     dispatch(fetchUserExecutions({ page: 1, limit: 5 }));
@@ -41,12 +43,18 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-8">
         <div className="mb-8">
           <h1 className="text-display text-2xl text-ink">
-            Buenas, {user?.firstName}.
+            {t("dashboard.greeting", { name: user?.firstName ?? "" })}
           </h1>
           <div className="mt-3 w-16 flow-line" aria-hidden="true" />
           <p className="mt-3 text-sm text-body">
-            {total} ejecucion{total !== 1 ? "es" : ""} en total. Elegí dónde
-            seguir.
+            {t(
+              total === 1
+                ? "dashboard.executionsTotal.one"
+                : "dashboard.executionsTotal.other",
+              {
+                count: total,
+              },
+            )}
           </p>
         </div>
 
@@ -56,19 +64,21 @@ export default function DashboardPage() {
             className="rounded-lg border border-hairline-strong bg-surface-card p-5 text-left shadow-soft transition hover:border-primary/40 cursor-pointer"
           >
             <h3 className="text-display text-base text-ink">
-              Correr un workflow
+              {t("dashboard.runWorkflow.title")}
             </h3>
             <p className="mt-1 text-sm text-body">
-              Elegí y ejecutá una automatización.
+              {t("dashboard.runWorkflow.body")}
             </p>
           </button>
           <button
             onClick={() => router.push("/executions")}
             className="rounded-lg border border-hairline-strong bg-surface-card p-5 text-left shadow-soft transition hover:border-primary/40 cursor-pointer"
           >
-            <h3 className="text-display text-base text-ink">Ver historial</h3>
+            <h3 className="text-display text-base text-ink">
+              {t("dashboard.history.title")}
+            </h3>
             <p className="mt-1 text-sm text-body">
-              Repasá todas tus ejecuciones pasadas.
+              {t("dashboard.history.body")}
             </p>
           </button>
           <div className="rounded-lg border border-hairline-strong bg-surface-card p-5 shadow-soft">
@@ -79,15 +89,17 @@ export default function DashboardPage() {
         <div className="rounded-lg border border-hairline-strong bg-surface-card shadow-soft">
           <div className="border-b border-hairline px-6 py-4">
             <h2 className="text-display text-base text-ink">
-              Ejecuciones recientes
+              {t("dashboard.recent.title")}
             </h2>
           </div>
 
           {loading ? (
-            <div className="p-6 text-center text-sm text-muted">Cargando…</div>
+            <div className="p-6 text-center text-sm text-muted">
+              {t("dashboard.recent.loading")}
+            </div>
           ) : executions.length === 0 ? (
             <div className="p-6 text-center text-sm text-muted">
-              Todavía no hay ejecuciones. Corré un workflow para empezar.
+              {t("dashboard.recent.empty")}
             </div>
           ) : (
             <div className="divide-y divide-hairline">
@@ -102,10 +114,10 @@ export default function DashboardPage() {
                       {typeof exec.workflowId === "object" &&
                       exec.workflowId !== null
                         ? (exec.workflowId as { name: string }).name
-                        : "Workflow"}
+                        : t("dashboard.recent.workflowFallback")}
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
-                      {new Date(exec.startedAt).toLocaleString()}
+                      {new Date(exec.startedAt).toLocaleString(language)}
                       {exec.duration
                         ? ` · ${(exec.duration / 1000).toFixed(1)}s`
                         : ""}
@@ -114,7 +126,7 @@ export default function DashboardPage() {
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor(exec.status)}`}
                   >
-                    {exec.status}
+                    {t(`common.statusLabels.${exec.status}`)}
                   </span>
                 </div>
               ))}
@@ -127,7 +139,7 @@ export default function DashboardPage() {
                 onClick={() => router.push("/executions")}
                 className="text-sm text-link hover:underline cursor-pointer"
               >
-                Ver todas las ejecuciones →
+                {t("dashboard.recent.viewAll")}
               </button>
             </div>
           )}
