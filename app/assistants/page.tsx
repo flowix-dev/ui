@@ -46,6 +46,7 @@ export default function AssistantsPage() {
   };
 
   const showForm = creating || editing !== null;
+  const initial = creating ? null : editing;
 
   return (
     <AuthGuard>
@@ -72,7 +73,8 @@ export default function AssistantsPage() {
         {showForm && (
           <div className="mb-6">
             <AssistantForm
-              initial={creating ? null : editing}
+              key={initial ? initial._id : "new"}
+              initial={initial}
               models={models}
               onSave={(assistant) => {
                 setCreating(false);

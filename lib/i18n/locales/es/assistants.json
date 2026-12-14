@@ -14,6 +14,8 @@
       "deleteError": "No se pudo eliminar el asistente."
     },
     "form": {
+      "createTitle": "Nuevo asistente",
+      "editTitle": "Editar {name}",
       "name": "Nombre",
       "namePlaceholder": "Ej. Soporte en español",
       "prompt": "Prompt inicial",

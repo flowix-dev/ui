@@ -14,6 +14,8 @@
       "deleteError": "Could not delete the assistant."
     },
     "form": {
+      "createTitle": "New assistant",
+      "editTitle": "Edit {name}",
       "name": "Name",
       "namePlaceholder": "E.g. Spanish support",
       "prompt": "Initial prompt",
