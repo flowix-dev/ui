@@ -409,11 +409,15 @@ function renderWidget(
   );
 }
 
-function WorkflowNodeComponent({ data, selected }: NodeProps) {
+function WorkflowNodeComponent({ id, data, selected }: NodeProps) {
   const { t, localized } = useI18n();
   const label = data.label as string;
   const nodeDef = data.nodeDef as NodeDef | undefined;
   const fnKey = data.fnKey as string;
+  const nodeId = String(data.nodeId ?? id);
+  const onRequestDelete = data.onRequestDelete as
+    ((nodeId: string) => void) | undefined;
+  const deleteLabel = t("workflows.editor.deleteNode", { name: label });
   const inputValues = (data.inputValues as Record<string, unknown>) || {};
   const modelOptions = useMemo(
     () => (data.modelOptions as SelectOption[]) || [],
@@ -607,12 +611,48 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
 
   return (
     <div
-      className={`min-w-[160px] rounded-lg border-2 bg-surface-card px-3 py-2 shadow-soft ${
+      className={`group relative min-w-[160px] rounded-lg border-2 bg-surface-card px-3 py-2 shadow-soft ${
         selected ? "border-primary" : "border-hairline-strong"
       }`}
     >
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onRequestDelete?.(nodeId);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.stopPropagation();
+          }
+        }}
+        aria-label={deleteLabel}
+        title={deleteLabel}
+        className={`nodrag nopan absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md border border-hairline-strong bg-surface-card text-muted transition hover:border-semantic-error hover:text-semantic-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+          selected
+            ? "opacity-100"
+            : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
+        }`}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-3 w-3"
+        >
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+        </svg>
+      </button>
       <div
-        className="mb-2 text-sm font-semibold text-ink"
+        className="mb-2 pr-8 text-sm font-semibold text-ink"
         title={localized(nodeDef?.description)}
       >
         {label}
@@ -759,6 +799,72 @@ function buildNodeInputs(
   return next;
 }
 
+function normalizeInputValue(value: unknown): unknown {
+  return value === undefined || value === null || value === "" ? "" : value;
+}
+
+function inputValuesEqual(left: unknown, right: unknown): boolean {
+  const normalizedLeft = normalizeInputValue(left);
+  const normalizedRight = normalizeInputValue(right);
+  if (normalizedLeft === normalizedRight) {
+    return true;
+  }
+  if (
+    typeof normalizedLeft === "object" &&
+    normalizedLeft !== null &&
+    typeof normalizedRight === "object" &&
+    normalizedRight !== null
+  ) {
+    return JSON.stringify(normalizedLeft) === JSON.stringify(normalizedRight);
+  }
+  return false;
+}
+
+function isNodeConfigured(
+  node: Node,
+  edges: Edge[],
+  nodeInputs: Record<string, Record<string, unknown>>,
+  nodeDefMap: Map<string, NodeDef>,
+): boolean {
+  if (
+    edges.some((edge) => edge.source === node.id || edge.target === node.id)
+  ) {
+    return true;
+  }
+  const def =
+    (node.data.nodeDef as NodeDef | undefined) ??
+    nodeDefMap.get(String(node.data.nodeDefinitionId ?? ""));
+  const values =
+    nodeInputs[node.id] ??
+    (node.data.inputValues as Record<string, unknown> | undefined) ??
+    {};
+  const defaults = new Map<string, unknown>();
+  for (const port of def?.inputs ?? []) {
+    defaults.set(port.key, port.defaultValue);
+  }
+  const keys = new Set<string>([...defaults.keys(), ...Object.keys(values)]);
+  for (const key of keys) {
+    if (!inputValuesEqual(values[key], defaults.get(key))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+  const tagName = target.tagName.toLowerCase();
+  if (tagName === "input" || tagName === "textarea" || tagName === "select") {
+    return true;
+  }
+  if (target instanceof HTMLElement && target.isContentEditable) {
+    return true;
+  }
+  return target.closest('[contenteditable="true"]') !== null;
+}
+
 const nodeTypes: NodeTypes = {
   workflow: WorkflowNodeComponent,
 };
@@ -821,6 +927,11 @@ function EditorInner({
   const dispatch = useAppDispatch();
   const [isDark, setIsDark] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const requestDeleteRef = useRef<(ids: string[]) => void>(() => undefined);
+  const requestDeleteNode = useCallback((id: string): void => {
+    requestDeleteRef.current([id]);
+  }, []);
 
   useUnsavedChangesGuard(dirty, t("workflows.editor.unsavedConfirm"));
 
@@ -830,16 +941,21 @@ function EditorInner({
     };
   }, [dispatch]);
 
-  const handleCancelExecution = async () => {
+  const handleCancelExecution = async (): Promise<void> => {
     if (!currentExecution?._id || cancelling) return;
+    if (!window.confirm(t("workflows.editor.stopConfirm"))) return;
     setCancelling(true);
+    setCancelError(null);
     try {
       await workflowApi.cancelExecution(currentExecution._id);
       dispatch(setExecutionRunning(false));
       dispatch(updateExecutionStatus({ status: "cancelled" }));
-    } catch {
-    } finally {
       setCancelling(false);
+    } catch (error) {
+      setCancelling(false);
+      setCancelError(
+        error instanceof Error && error.message ? error.message : "",
+      );
     }
   };
 
@@ -971,6 +1087,7 @@ function EditorInner({
             },
             onInputChange: (key: string, value: unknown) =>
               handleNodeInputChange(String(n.id), key, value),
+            onRequestDelete: requestDeleteNode,
           },
         };
       }),
@@ -983,6 +1100,7 @@ function EditorInner({
       modelOptions,
       assistantOptions,
       handleNodeInputChange,
+      requestDeleteNode,
       localized,
       t,
     ],
@@ -1004,6 +1122,98 @@ function EditorInner({
 
   const [nodes, setNodes, onNodesChange] = useNodesState(rfNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(rfEdges);
+
+  const requestDeleteNodes = useCallback(
+    (ids: string[]): void => {
+      const requestedIds = new Set(ids);
+      const targets = nodes.filter((node) => requestedIds.has(node.id));
+      if (targets.length === 0) {
+        return;
+      }
+      const anyConfigured = targets.some((node) =>
+        isNodeConfigured(node, edges, nodeInputs, nodeDefMap),
+      );
+      if (anyConfigured) {
+        const message =
+          targets.length === 1
+            ? t("workflows.editor.confirmDeleteNode", {
+                name: targets[0].data.label as string,
+              })
+            : t("workflows.editor.confirmDeleteNodes", {
+                count: targets.length,
+              });
+        if (!window.confirm(message)) {
+          return;
+        }
+      }
+      const removedIds = new Set(targets.map((node) => node.id));
+      setNodes((current) => current.filter((node) => !removedIds.has(node.id)));
+      setEdges((current) =>
+        current.filter(
+          (edge) =>
+            !removedIds.has(edge.source) && !removedIds.has(edge.target),
+        ),
+      );
+      setNodeInputs((prev) => {
+        const next = { ...prev };
+        for (const id of removedIds) {
+          delete next[id];
+        }
+        return next;
+      });
+      setNodeFiles((prev) => {
+        const next = { ...prev };
+        for (const id of removedIds) {
+          delete next[id];
+        }
+        return next;
+      });
+      dispatch(markWorkflowDirty());
+      if (targets.length === 1) {
+        const node = targets[0];
+        setAnnouncement(
+          t("workflows.editor.nodeDeleted", {
+            name: node.data.label as string,
+            id: node.id,
+          }),
+        );
+      } else {
+        setAnnouncement(
+          t("workflows.editor.nodesDeleted", { count: targets.length }),
+        );
+      }
+    },
+    [nodes, edges, nodeInputs, nodeDefMap, dispatch, t, setNodes, setEdges],
+  );
+
+  useEffect(() => {
+    requestDeleteRef.current = requestDeleteNodes;
+  }, [requestDeleteNodes]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "Delete") return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isEditableTarget(event.target)) return;
+      const selectedEdgeIds = new Set(
+        edges.filter((edge) => edge.selected).map((edge) => edge.id),
+      );
+      if (selectedEdgeIds.size > 0) {
+        setEdges((current) =>
+          current.filter((edge) => !selectedEdgeIds.has(edge.id)),
+        );
+        dispatch(markWorkflowDirty());
+      }
+      const selectedNodeIds = nodes
+        .filter((node) => node.selected)
+        .map((node) => node.id);
+      if (selectedNodeIds.length > 0) {
+        requestDeleteNodes(selectedNodeIds);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [nodes, edges, requestDeleteNodes, setEdges, dispatch]);
 
   const handleNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -1103,6 +1313,7 @@ function EditorInner({
             nodeDef: rfNode.data.nodeDef,
             uploadedFileName: rfNode.data.uploadedFileName,
             onNodeFileSelect: rfNode.data.onNodeFileSelect,
+            onRequestDelete: rfNode.data.onRequestDelete,
           },
         };
       }),
@@ -1282,6 +1493,7 @@ function EditorInner({
             },
             onInputChange: (key: string, value: unknown) =>
               handleNodeInputChange(nodeKey, key, value),
+            onRequestDelete: requestDeleteNode,
           },
         },
       ]);
@@ -1294,6 +1506,7 @@ function EditorInner({
       setNodeInputs,
       setNodes,
       handleNodeInputChange,
+      requestDeleteNode,
       dispatch,
       modelOptions,
       assistantOptions,
@@ -1630,6 +1843,7 @@ function EditorInner({
                 handleCancelExecution();
                 return;
               }
+              setCancelError(null);
               const { savedNodes, savedEdges } = buildSavedState();
               if (hasFileUpload) {
                 const uploadNode = nodes.find(
@@ -1651,8 +1865,22 @@ function EditorInner({
             disabled={cancelling}
             className="btn-primary"
           >
-            {running ? t("workflows.editor.stop") : t("workflows.editor.run")}
+            {running
+              ? cancelling
+                ? t("workflows.editor.stopping")
+                : t("workflows.editor.stop")
+              : t("workflows.editor.run")}
           </button>
+          {running && cancelError !== null && (
+            <span
+              role="alert"
+              className="text-xs font-medium text-semantic-error"
+            >
+              {cancelError
+                ? `${t("workflows.editor.cancelFailed")} ${cancelError}`
+                : t("workflows.editor.cancelFailed")}
+            </span>
+          )}
           {running && (
             <button
               onClick={() => setExecSidebarOpen((v) => !v)}
@@ -1706,7 +1934,7 @@ function EditorInner({
               onNodeDoubleClick={handleNodeDoubleClick}
               nodeTypes={nodeTypes}
               fitView
-              deleteKeyCode="Delete"
+              deleteKeyCode={null}
               className="bg-canvas-soft"
             >
               <Background />
