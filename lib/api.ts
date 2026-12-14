@@ -1,4 +1,10 @@
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
+
+declare module "axios" {
+  interface InternalAxiosRequestConfig {
+    _retry?: boolean;
+  }
+}
 
 const api = axios.create({
   baseURL: "/api",
@@ -10,36 +16,62 @@ const AUTH_NO_REFRESH_ENDPOINTS = [
   "/auth/login",
   "/auth/register",
   "/auth/refresh",
-  "/auth/me",
 ];
 
+const PUBLIC_PATHNAMES = new Set(["/", "/login", "/register"]);
+
+let refreshPromise: Promise<void> | null = null;
+
+const refreshAccessToken = (): Promise<void> => {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post<unknown>(
+        `${api.defaults.baseURL}/auth/refresh`,
+        {},
+        { withCredentials: true },
+      )
+      .then((): void => undefined)
+      .finally((): void => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+const redirectToLogin = (): void => {
+  if (typeof window === "undefined") {
+    return;
+  }
+  if (PUBLIC_PATHNAMES.has(window.location.pathname)) {
+    return;
+  }
+  window.location.href = "/login";
+};
+
 api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    const isAuthEndpoint = AUTH_NO_REFRESH_ENDPOINTS.some((endpoint) =>
-      originalRequest?.url?.endsWith(endpoint),
-    );
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !isAuthEndpoint
-    ) {
-      originalRequest._retry = true;
-      try {
-        await axios.post(
-          `${api.defaults.baseURL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        );
-        return api(originalRequest);
-      } catch {
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
-      }
+  (response: AxiosResponse): AxiosResponse => response,
+  async (error: unknown): Promise<AxiosResponse> => {
+    if (!axios.isAxiosError<unknown, unknown>(error)) {
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
+    const originalRequest = error.config;
+    if (!originalRequest || error.response?.status !== 401) {
+      return Promise.reject(error);
+    }
+    const isAuthEndpoint = AUTH_NO_REFRESH_ENDPOINTS.some((endpoint) =>
+      originalRequest.url?.endsWith(endpoint),
+    );
+    if (originalRequest._retry || isAuthEndpoint) {
+      return Promise.reject(error);
+    }
+    originalRequest._retry = true;
+    try {
+      await refreshAccessToken();
+    } catch {
+      redirectToLogin();
+      return Promise.reject(error);
+    }
+    return api(originalRequest);
   },
 );
 
