@@ -50,6 +50,10 @@
       "delete": "No se pudo eliminar.",
       "save": "No se pudo guardar."
     },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "requiredLabel": "obligatorio"
+    },
     "statusLabels": {
       "completed": "Completada",
       "failed": "Fallida",
