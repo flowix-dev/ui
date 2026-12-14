@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chatbot, ChatModel } from "@/lib/types";
 import { chatbotsApi, nodeDefinitionsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import FieldError from "@/components/forms/FieldError";
+import RequiredFieldLabel from "@/components/forms/RequiredFieldLabel";
 
 interface PublicTool {
   _id: string;
@@ -25,6 +27,17 @@ interface ChatbotFormProps {
   models: ChatModel[];
   onSave: (chatbot: Chatbot) => void;
   onCancel: () => void;
+}
+
+type RequiredField = "name" | "systemPrompt";
+
+interface RequiredErrors {
+  name: boolean;
+  systemPrompt: boolean;
+}
+
+interface FocusRequest {
+  field: RequiredField;
 }
 
 function requestPublicTools(
@@ -101,10 +114,44 @@ export default function ChatbotForm({
     Array<{ name: string; type: string; size: number }>
   >(initial?.files ?? []);
   const [uploading, setUploading] = useState(false);
+  const [errors, setErrors] = useState<RequiredErrors>({
+    name: false,
+    systemPrompt: false,
+  });
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const mountedRef = useRef(true);
   const requestIdRef = useRef(0);
   const isEdit = Boolean(initial);
+
+  useEffect(() => {
+    if (!focusRequest) {
+      return;
+    }
+    if (focusRequest.field === "name") {
+      nameRef.current?.focus();
+    } else {
+      promptRef.current?.focus();
+    }
+  }, [focusRequest]);
+
+  const handleNameChange = (value: string): void => {
+    setName(value);
+    if (value.trim()) {
+      setErrors((prev) => (prev.name ? { ...prev, name: false } : prev));
+    }
+  };
+
+  const handlePromptChange = (value: string): void => {
+    setSystemPrompt(value);
+    if (value.trim()) {
+      setErrors((prev) =>
+        prev.systemPrompt ? { ...prev, systemPrompt: false } : prev,
+      );
+    }
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -229,9 +276,14 @@ export default function ChatbotForm({
   };
 
   const handleSave = async () => {
-    if (!name.trim() || !systemPrompt.trim()) {
+    const invalidName = !name.trim();
+    const invalidPrompt = !systemPrompt.trim();
+    if (invalidName || invalidPrompt) {
+      setErrors({ name: invalidName, systemPrompt: invalidPrompt });
+      setFocusRequest({ field: invalidName ? "name" : "systemPrompt" });
       return;
     }
+    setErrors({ name: false, systemPrompt: false });
     setBusy(true);
     try {
       const basePayload = {
@@ -283,28 +335,52 @@ export default function ChatbotForm({
       </h2>
       <div className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
-            {t("chatbots.form.name")}
-          </label>
+          <RequiredFieldLabel
+            htmlFor="chatbot-name"
+            label={t("chatbots.form.name")}
+          />
           <input
+            ref={nameRef}
+            id="chatbot-name"
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => handleNameChange(e.target.value)}
             placeholder={t("chatbots.form.namePlaceholder")}
+            aria-required="true"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "chatbot-name-error" : undefined}
             className={inputClassName}
+          />
+          <FieldError
+            id="chatbot-name-error"
+            message={errors.name ? t("common.validation.required") : undefined}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
-            {t("chatbots.form.systemPrompt")}
-          </label>
+          <RequiredFieldLabel
+            htmlFor="chatbot-prompt"
+            label={t("chatbots.form.systemPrompt")}
+          />
           <textarea
+            ref={promptRef}
+            id="chatbot-prompt"
             value={systemPrompt}
-            onChange={(e) => setSystemPrompt(e.target.value)}
+            onChange={(e) => handlePromptChange(e.target.value)}
             placeholder={t("chatbots.form.systemPromptPlaceholder")}
             rows={4}
+            aria-required="true"
+            aria-invalid={errors.systemPrompt ? true : undefined}
+            aria-describedby={
+              errors.systemPrompt ? "chatbot-prompt-error" : undefined
+            }
             className={`${inputClassName} resize-y`}
+          />
+          <FieldError
+            id="chatbot-prompt-error"
+            message={
+              errors.systemPrompt ? t("common.validation.required") : undefined
+            }
           />
         </div>
 

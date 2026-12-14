@@ -1,15 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Assistant, AssistantFile, ChatModel } from "@/lib/types";
 import { assistantsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import FieldError from "@/components/forms/FieldError";
+import RequiredFieldLabel from "@/components/forms/RequiredFieldLabel";
 
 interface AssistantFormProps {
   initial?: Assistant | null;
   models: ChatModel[];
   onSave: (assistant: Assistant) => void;
   onCancel: () => void;
+}
+
+type RequiredField = "name" | "systemPrompt";
+
+interface RequiredErrors {
+  name: boolean;
+  systemPrompt: boolean;
+}
+
+interface FocusRequest {
+  field: RequiredField;
 }
 
 const inputClassName =
@@ -28,11 +41,50 @@ export default function AssistantForm({
   const [files, setFiles] = useState<AssistantFile[]>(initial?.files ?? []);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [errors, setErrors] = useState<RequiredErrors>({
+    name: false,
+    systemPrompt: false,
+  });
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleSave = async () => {
-    if (!name.trim() || !systemPrompt.trim()) {
+  useEffect(() => {
+    if (!focusRequest) {
       return;
     }
+    if (focusRequest.field === "name") {
+      nameRef.current?.focus();
+    } else {
+      promptRef.current?.focus();
+    }
+  }, [focusRequest]);
+
+  const handleNameChange = (value: string): void => {
+    setName(value);
+    if (value.trim()) {
+      setErrors((prev) => (prev.name ? { ...prev, name: false } : prev));
+    }
+  };
+
+  const handlePromptChange = (value: string): void => {
+    setSystemPrompt(value);
+    if (value.trim()) {
+      setErrors((prev) =>
+        prev.systemPrompt ? { ...prev, systemPrompt: false } : prev,
+      );
+    }
+  };
+
+  const handleSave = async () => {
+    const invalidName = !name.trim();
+    const invalidPrompt = !systemPrompt.trim();
+    if (invalidName || invalidPrompt) {
+      setErrors({ name: invalidName, systemPrompt: invalidPrompt });
+      setFocusRequest({ field: invalidName ? "name" : "systemPrompt" });
+      return;
+    }
+    setErrors({ name: false, systemPrompt: false });
     setBusy(true);
     try {
       if (initial) {
@@ -95,28 +147,52 @@ export default function AssistantForm({
       </h2>
       <div className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
-            {t("assistants.form.name")}
-          </label>
+          <RequiredFieldLabel
+            htmlFor="assistant-name"
+            label={t("assistants.form.name")}
+          />
           <input
+            ref={nameRef}
+            id="assistant-name"
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => handleNameChange(e.target.value)}
             placeholder={t("assistants.form.namePlaceholder")}
+            aria-required="true"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "assistant-name-error" : undefined}
             className={inputClassName}
+          />
+          <FieldError
+            id="assistant-name-error"
+            message={errors.name ? t("common.validation.required") : undefined}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
-            {t("assistants.form.prompt")}
-          </label>
+          <RequiredFieldLabel
+            htmlFor="assistant-prompt"
+            label={t("assistants.form.prompt")}
+          />
           <textarea
+            ref={promptRef}
+            id="assistant-prompt"
             value={systemPrompt}
-            onChange={(e) => setSystemPrompt(e.target.value)}
+            onChange={(e) => handlePromptChange(e.target.value)}
             placeholder={t("assistants.form.promptPlaceholder")}
             rows={4}
+            aria-required="true"
+            aria-invalid={errors.systemPrompt ? true : undefined}
+            aria-describedby={
+              errors.systemPrompt ? "assistant-prompt-error" : undefined
+            }
             className={`${inputClassName} resize-y`}
+          />
+          <FieldError
+            id="assistant-prompt-error"
+            message={
+              errors.systemPrompt ? t("common.validation.required") : undefined
+            }
           />
         </div>
 

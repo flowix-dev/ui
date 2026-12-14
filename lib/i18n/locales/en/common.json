@@ -50,6 +50,10 @@
       "delete": "Could not delete.",
       "save": "Could not save."
     },
+    "validation": {
+      "required": "This field is required.",
+      "requiredLabel": "required"
+    },
     "statusLabels": {
       "completed": "Completed",
       "failed": "Failed",
