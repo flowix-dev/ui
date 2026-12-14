@@ -17,6 +17,8 @@
       },
       "updatedAt": "Updated on {date}",
       "open": "Open",
+      "openNamed": "Open {name}",
+      "deleteNamed": "Delete {name}",
       "confirmDelete": "Delete this workflow?"
     },
     "page": {

@@ -73,47 +73,54 @@ export default function ChatSidebar({
             {chats.map((chat) => {
               const active = chat._id === activeChatId;
               return (
-                <li key={chat._id}>
-                  <div
-                    className={`group flex items-center justify-between rounded-lg px-3 py-2 cursor-pointer ${
-                      active ? "bg-surface-strong" : "hover:bg-surface-strong"
-                    }`}
+                <li
+                  key={chat._id}
+                  className={`group relative flex items-center justify-between rounded-lg px-3 py-2 ${
+                    active ? "bg-surface-strong" : "hover:bg-surface-strong"
+                  }`}
+                >
+                  <button
+                    type="button"
                     onClick={() => onSelect(chat._id)}
+                    aria-current={active ? "true" : undefined}
+                    className="min-w-0 flex-1 cursor-pointer text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-primary/40"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">
-                        {chat.title}
-                      </p>
-                      <p className="text-[0.6875rem] text-muted">
-                        {timeLabel(chat.updatedAt, t, language)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (confirm(t("chat.sidebar.confirmDelete"))) {
-                          onDelete(chat._id);
-                        }
-                      }}
-                      className="ml-2 shrink-0 rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 hover:text-semantic-error cursor-pointer"
-                      title={t("chat.sidebar.deleteTitle")}
+                    <span className="block truncate text-sm font-medium text-ink">
+                      {chat.title}
+                    </span>
+                    <span className="block text-[0.6875rem] text-muted">
+                      {timeLabel(chat.updatedAt, t, language)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (confirm(t("chat.sidebar.confirmDelete"))) {
+                        onDelete(chat._id);
+                      }
+                    }}
+                    className="relative z-10 ml-2 shrink-0 cursor-pointer rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 group-focus-within:opacity-100 hover:text-semantic-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    title={t("chat.sidebar.deleteTitle")}
+                    aria-label={t("chat.sidebar.deleteNamed", {
+                      title: chat.title,
+                    })}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-4 w-4"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                      </svg>
-                    </button>
-                  </div>
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
+                  </button>
                 </li>
               );
             })}
