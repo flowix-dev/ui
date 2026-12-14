@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chatbot, ChatModel } from "@/lib/types";
 import { chatbotsApi, nodeDefinitionsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -13,11 +13,42 @@ interface PublicTool {
   category: string;
 }
 
+type ToolsStatus = "idle" | "loading" | "loaded" | "error";
+
+interface ToolRow {
+  fnKey: string;
+  label: string;
+}
+
 interface ChatbotFormProps {
   initial?: Chatbot | null;
   models: ChatModel[];
   onSave: (chatbot: Chatbot) => void;
   onCancel: () => void;
+}
+
+function requestPublicTools(
+  requestIdRef: { current: number },
+  mountedRef: { current: boolean },
+  onLoaded: (tools: PublicTool[]) => void,
+  onError: () => void,
+): void {
+  requestIdRef.current += 1;
+  const requestId = requestIdRef.current;
+  nodeDefinitionsApi
+    .listPublicTools()
+    .then(({ data }) => {
+      if (!mountedRef.current || requestIdRef.current !== requestId) {
+        return;
+      }
+      onLoaded(data.tools);
+    })
+    .catch(() => {
+      if (!mountedRef.current || requestIdRef.current !== requestId) {
+        return;
+      }
+      onError();
+    });
 }
 
 const inputClassName =
@@ -53,24 +84,107 @@ export default function ChatbotForm({
   const [domainsText, setDomainsText] = useState(
     (initial?.allowedDomains ?? []).join("\n"),
   );
+  const savedTools = useMemo(() => initial?.tools ?? [], [initial]);
+  const savedToolNames = useMemo(
+    () => new Map(savedTools.map((tool) => [tool.fnKey, tool.name])),
+    [savedTools],
+  );
   const [availableTools, setAvailableTools] = useState<PublicTool[]>([]);
   const [selectedTools, setSelectedTools] = useState<Set<string>>(
-    new Set((initial?.tools ?? []).map((t) => t.fnKey)),
+    () => new Set(savedTools.map((t) => t.fnKey)),
   );
-  const [toolsLoaded, setToolsLoaded] = useState(false);
+  const [toolsStatus, setToolsStatus] = useState<ToolsStatus>(
+    initial ? "loading" : "idle",
+  );
   const [busy, setBusy] = useState(false);
   const [files, setFiles] = useState<
     Array<{ name: string; type: string; size: number }>
   >(initial?.files ?? []);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+  const isEdit = Boolean(initial);
 
-  const loadTools = () => {
-    if (toolsLoaded) return;
-    nodeDefinitionsApi.listPublicTools().then(({ data }) => {
-      setAvailableTools(data.tools);
-      setToolsLoaded(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestIdRef.current += 1;
+    };
+  }, []);
+
+  const handleToolsLoaded = useCallback((tools: PublicTool[]): void => {
+    setAvailableTools(tools);
+    setToolsStatus("loaded");
+  }, []);
+
+  const handleToolsError = useCallback((): void => {
+    setToolsStatus("error");
+  }, []);
+
+  const loadTools = useCallback((): void => {
+    setToolsStatus("loading");
+    requestPublicTools(
+      requestIdRef,
+      mountedRef,
+      handleToolsLoaded,
+      handleToolsError,
+    );
+  }, [handleToolsLoaded, handleToolsError]);
+
+  useEffect(() => {
+    if (!isEdit) {
+      return;
+    }
+    requestPublicTools(
+      requestIdRef,
+      mountedRef,
+      handleToolsLoaded,
+      handleToolsError,
+    );
+  }, [isEdit, handleToolsLoaded, handleToolsError]);
+
+  const loadedToolKeys = useMemo(
+    () => new Set(availableTools.map((tool) => tool.fnKey)),
+    [availableTools],
+  );
+
+  const toolRows: ToolRow[] = useMemo(() => {
+    if (toolsStatus !== "loaded") {
+      return [];
+    }
+    return [
+      ...availableTools.map((tool) => ({
+        fnKey: tool.fnKey,
+        label: localized(tool.title) || tool.name,
+      })),
+      ...savedTools
+        .filter((tool) => !loadedToolKeys.has(tool.fnKey))
+        .map((tool) => ({ fnKey: tool.fnKey, label: tool.name })),
+    ];
+  }, [toolsStatus, availableTools, savedTools, loadedToolKeys, localized]);
+
+  const resolveTools = (): Array<{ fnKey: string; name: string }> => {
+    const loadedByFnKey = new Map(
+      availableTools.map((tool) => [tool.fnKey, tool]),
+    );
+    return Array.from(selectedTools).map((fnKey) => {
+      const tool = loadedByFnKey.get(fnKey);
+      if (tool) {
+        return { fnKey, name: localized(tool.title) || tool.name };
+      }
+      return { fnKey, name: savedToolNames.get(fnKey) ?? fnKey };
     });
+  };
+
+  const selectionMatchesSaved = (): boolean => {
+    if (selectedTools.size !== savedToolNames.size) {
+      return false;
+    }
+    return Array.from(savedToolNames.keys()).every((fnKey) =>
+      selectedTools.has(fnKey),
+    );
   };
 
   const toggleTool = (fnKey: string) => {
@@ -120,7 +234,7 @@ export default function ChatbotForm({
     }
     setBusy(true);
     try {
-      const payload = {
+      const basePayload = {
         name,
         systemPrompt,
         model,
@@ -135,19 +249,20 @@ export default function ChatbotForm({
           .split("\n")
           .map((d) => d.trim())
           .filter(Boolean),
-        tools: availableTools
-          .filter((tool) => selectedTools.has(tool.fnKey))
-          .map((tool) => ({
-            fnKey: tool.fnKey,
-            name: localized(tool.title) || tool.name,
-          })),
       };
+      const payload =
+        initial && toolsStatus === "loaded" && !selectionMatchesSaved()
+          ? { ...basePayload, tools: resolveTools() }
+          : basePayload;
 
       if (initial) {
         const { data } = await chatbotsApi.update(initial._id, payload);
         onSave(data.chatbot);
       } else {
-        const { data } = await chatbotsApi.create(payload);
+        const { data } = await chatbotsApi.create({
+          ...basePayload,
+          tools: resolveTools(),
+        });
         onSave(data.chatbot);
       }
     } catch (error) {
@@ -240,23 +355,21 @@ export default function ChatbotForm({
           <label className="mb-1 block text-sm font-medium text-ink">
             {t("chatbots.form.toolsSection")}
           </label>
-          {toolsLoaded ? (
-            availableTools.length > 0 ? (
+          {toolsStatus === "loaded" ? (
+            toolRows.length > 0 ? (
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {availableTools.map((tool) => (
+                {toolRows.map((row) => (
                   <label
-                    key={tool.fnKey}
+                    key={row.fnKey}
                     className="flex cursor-pointer items-center gap-2 rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-sm text-body transition hover:border-primary/50"
                   >
                     <input
                       type="checkbox"
-                      checked={selectedTools.has(tool.fnKey)}
-                      onChange={() => toggleTool(tool.fnKey)}
+                      checked={selectedTools.has(row.fnKey)}
+                      onChange={() => toggleTool(row.fnKey)}
                       className="accent-primary"
                     />
-                    <span className="truncate">
-                      {localized(tool.title) || tool.name}
-                    </span>
+                    <span className="truncate">{row.label}</span>
                   </label>
                 ))}
               </div>
@@ -265,8 +378,29 @@ export default function ChatbotForm({
                 {t("chatbots.form.toolsEmpty")}
               </p>
             )
+          ) : toolsStatus === "loading" ? (
+            <p className="text-xs text-muted">
+              {t("chatbots.form.toolsLoading")}
+            </p>
+          ) : toolsStatus === "error" ? (
+            <div className="flex items-center gap-2">
+              <p className="text-xs text-semantic-error">
+                {t("chatbots.form.toolsLoadError")}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadTools()}
+                className="btn-secondary"
+              >
+                {t("chatbots.form.toolsRetry")}
+              </button>
+            </div>
           ) : (
-            <button type="button" onClick={loadTools} className="btn-secondary">
+            <button
+              type="button"
+              onClick={() => void loadTools()}
+              className="btn-secondary"
+            >
               {t("chatbots.form.toolsLoad")}
             </button>
           )}
