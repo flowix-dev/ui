@@ -52,6 +52,7 @@ export default function AssistantChatPage() {
     streamingText,
     streamingToolCalls,
     error,
+    chatsError,
   } = useAppSelector((s) => s.chat);
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function AssistantChatPage() {
       chats={assistantChats}
       activeChatId={currentChatId}
       loading={loading}
-      error={error}
+      error={chatsError}
       onSelect={handleSelectChat}
       onCreate={handleCreateChat}
       onDelete={handleDeleteChat}

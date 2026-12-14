@@ -14,6 +14,7 @@ interface ChatState {
   streamingText: string;
   streamingToolCalls: ToolCall[];
   error: string | null;
+  chatsError: string | null;
 }
 
 const initialState: ChatState = {
@@ -28,6 +29,7 @@ const initialState: ChatState = {
   streamingText: "",
   streamingToolCalls: [],
   error: null,
+  chatsError: null,
 };
 
 export const fetchChats = createAsyncThunk("chat/fetchChats", async () => {
@@ -178,16 +180,16 @@ const chatSlice = createSlice({
     builder
       .addCase(fetchChats.pending, (state) => {
         state.loading = true;
-        state.error = null;
+        state.chatsError = null;
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.loading = false;
-        state.error = null;
+        state.chatsError = null;
         state.chats = action.payload;
       })
       .addCase(fetchChats.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Failed to load chats";
+        state.chatsError = action.error.message || "Failed to load chats";
       })
       .addCase(fetchChat.fulfilled, (state, action) => {
         state.currentChatId = action.payload.chat._id;
