@@ -7,64 +7,113 @@ import AuthGuard from "@/components/layout/AuthGuard";
 import WorkflowEditor from "@/components/workflow/WorkflowEditor";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
-import { fetchWorkflow, saveWorkflow } from "@/store/workflowSlice";
+import {
+  clearCurrentWorkflow,
+  fetchWorkflow,
+  saveWorkflow,
+} from "@/store/workflowSlice";
 import { runWorkflow } from "@/store/executionSlice";
 import { WorkflowNode, WorkflowEdge } from "@/lib/types";
 
 export default function WorkflowEditorPage() {
   const params = useParams();
+  const workflowId = params.id ? String(params.id) : "";
+
+  return <WorkflowEditorScreen key={workflowId} workflowId={workflowId} />;
+}
+
+function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { t } = useI18n();
   const saveRef = useRef<(() => void) | null>(null);
   const {
     currentWorkflow: wf,
+    activeWorkflowId,
     loading,
+    error,
+    errorStatus,
     saving,
     dirty,
   } = useAppSelector((s) => s.workflow);
 
   useEffect(() => {
-    if (params.id) {
-      dispatch(fetchWorkflow(params.id as string));
+    if (!workflowId) {
+      return;
     }
-  }, [dispatch, params.id]);
+    dispatch(fetchWorkflow(workflowId));
+    return () => {
+      dispatch(clearCurrentWorkflow());
+    };
+  }, [dispatch, workflowId]);
 
-  const handleSave = (nodes: WorkflowNode[], edges: WorkflowEdge[]) => {
-    dispatch(saveWorkflow({ id: params.id as string, nodes, edges }));
+  const handleSave = (nodes: WorkflowNode[], edges: WorkflowEdge[]): void => {
+    if (!wf || wf._id !== workflowId) {
+      return;
+    }
+    dispatch(saveWorkflow({ id: wf._id, nodes, edges }));
   };
 
   const handleRun = async (
     file: File | undefined,
     nodes: WorkflowNode[],
     edges: WorkflowEdge[],
-  ) => {
+  ): Promise<void> => {
+    if (!wf || wf._id !== workflowId) {
+      return;
+    }
     const saveResult = await dispatch(
-      saveWorkflow({ id: params.id as string, nodes, edges }),
+      saveWorkflow({ id: wf._id, nodes, edges }),
     );
     if (!saveWorkflow.fulfilled.match(saveResult)) {
       return;
     }
-    dispatch(runWorkflow({ workflowId: params.id as string, file }));
+    dispatch(runWorkflow({ workflowId: wf._id, file }));
   };
 
-  if (loading && !wf) {
+  if (activeWorkflowId === workflowId && error !== null) {
     return (
       <AuthGuard>
         <Navbar />
-        <div className="flex h-[calc(100vh-56px)] items-center justify-center text-muted">
-          {t("workflows.page.loading")}
+        <div className="flex h-[calc(100vh-56px)] flex-col items-center justify-center gap-3 px-6 text-center">
+          <p className="text-base text-ink">
+            {errorStatus === 404
+              ? t("workflows.page.notFound")
+              : t("workflows.page.loadError")}
+          </p>
+          {errorStatus !== 404 && error && (
+            <p className="text-sm text-semantic-error">{error}</p>
+          )}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => dispatch(fetchWorkflow(workflowId))}
+              className="btn-primary"
+            >
+              {t("common.retry")}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/workflows")}
+              className="btn-secondary"
+            >
+              {t("workflows.page.backWorkflows")}
+            </button>
+          </div>
         </div>
       </AuthGuard>
     );
   }
 
-  if (!wf) {
+  if (!wf || wf._id !== workflowId || activeWorkflowId !== workflowId) {
     return (
       <AuthGuard>
         <Navbar />
-        <div className="flex h-[calc(100vh-56px)] items-center justify-center text-muted">
-          {t("workflows.page.notFound")}
+        <div
+          className="flex h-[calc(100vh-56px)] items-center justify-center text-muted"
+          aria-busy={loading}
+        >
+          {t("workflows.page.loading")}
         </div>
       </AuthGuard>
     );

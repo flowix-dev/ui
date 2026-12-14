@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from "axios";
 import { WorkflowNode, WorkflowEdge } from "@/lib/types";
 import { workflowCrudApi } from "@/lib/api";
 
@@ -18,9 +19,11 @@ export type SaveStatus = "idle" | "saving" | "saved" | "error";
 interface WorkflowState {
   workflows: Workflow[];
   currentWorkflow: Workflow | null;
+  activeWorkflowId: string | null;
   loading: boolean;
   saving: boolean;
   error: string | null;
+  errorStatus: number | null;
   saveStatus: SaveStatus;
   saveError: string | null;
   dirty: boolean;
@@ -28,18 +31,42 @@ interface WorkflowState {
   pendingEditCount: number;
 }
 
+interface FetchWorkflowRejected {
+  message: string;
+  status: number | null;
+}
+
 const initialState: WorkflowState = {
   workflows: [],
   currentWorkflow: null,
+  activeWorkflowId: null,
   loading: false,
   saving: false,
   error: null,
+  errorStatus: null,
   saveStatus: "idle",
   saveError: null,
   dirty: false,
   editCount: 0,
   pendingEditCount: 0,
 };
+
+function getApiErrorMessage(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) {
+    return null;
+  }
+  const data: unknown = error.response?.data;
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "message" in data &&
+    typeof data.message === "string" &&
+    data.message.length > 0
+  ) {
+    return data.message;
+  }
+  return error.message || null;
+}
 
 export const fetchWorkflows = createAsyncThunk(
   "workflow/fetchAll",
@@ -49,13 +76,27 @@ export const fetchWorkflows = createAsyncThunk(
   },
 );
 
-export const fetchWorkflow = createAsyncThunk(
-  "workflow/fetch",
-  async (id: string) => {
+export const fetchWorkflow = createAsyncThunk<
+  Workflow,
+  string,
+  { rejectValue: FetchWorkflowRejected }
+>("workflow/fetch", async (id, { rejectWithValue }) => {
+  try {
     const { data } = await workflowCrudApi.get(id);
-    return data.workflow;
-  },
-);
+    return data.workflow as Workflow;
+  } catch (error) {
+    if (!axios.isAxiosError(error)) {
+      return rejectWithValue({
+        message: "Failed to load workflow",
+        status: null,
+      });
+    }
+    return rejectWithValue({
+      message: getApiErrorMessage(error) ?? "Failed to load workflow",
+      status: error.response?.status ?? null,
+    });
+  }
+});
 
 export const createWorkflow = createAsyncThunk(
   "workflow/create",
@@ -100,6 +141,14 @@ const workflowSlice = createSlice({
   reducers: {
     clearCurrentWorkflow(state) {
       state.currentWorkflow = null;
+      state.activeWorkflowId = null;
+      state.loading = false;
+      state.saving = false;
+      state.error = null;
+      state.errorStatus = null;
+      state.saveStatus = "idle";
+      state.saveError = null;
+      state.dirty = false;
     },
     updateWorkflowNodes(state, action) {
       if (state.currentWorkflow) {
@@ -137,14 +186,20 @@ const workflowSlice = createSlice({
         s.loading = false;
         s.error = a.error.message || "Failed to load workflows";
       })
-      .addCase(fetchWorkflow.pending, (s) => {
+      .addCase(fetchWorkflow.pending, (s, a) => {
+        s.activeWorkflowId = a.meta.arg;
         s.loading = true;
+        s.saving = false;
         s.error = null;
+        s.errorStatus = null;
         s.saveStatus = "idle";
         s.saveError = null;
         s.dirty = false;
       })
       .addCase(fetchWorkflow.fulfilled, (s, a) => {
+        if (a.meta.arg !== s.activeWorkflowId) {
+          return;
+        }
         s.loading = false;
         s.currentWorkflow = a.payload;
         s.saveStatus = "idle";
@@ -152,8 +207,13 @@ const workflowSlice = createSlice({
         s.dirty = false;
       })
       .addCase(fetchWorkflow.rejected, (s, a) => {
+        if (a.meta.arg !== s.activeWorkflowId) {
+          return;
+        }
         s.loading = false;
-        s.error = a.error.message || "Failed to load workflow";
+        s.error =
+          a.payload?.message ?? a.error.message ?? "Failed to load workflow";
+        s.errorStatus = a.payload?.status ?? null;
       })
       .addCase(createWorkflow.pending, (s) => {
         s.loading = true;
@@ -174,6 +234,9 @@ const workflowSlice = createSlice({
         s.pendingEditCount = s.editCount;
       })
       .addCase(saveWorkflow.fulfilled, (s, a) => {
+        if (a.meta.arg.id !== s.activeWorkflowId) {
+          return;
+        }
         s.saving = false;
         s.saveStatus = "saved";
         s.saveError = null;
@@ -183,6 +246,9 @@ const workflowSlice = createSlice({
         if (s.editCount === s.pendingEditCount) s.dirty = false;
       })
       .addCase(saveWorkflow.rejected, (s, a) => {
+        if (a.meta.arg.id !== s.activeWorkflowId) {
+          return;
+        }
         const message = a.error.message || "Failed to save";
         s.saving = false;
         s.saveStatus = "error";
@@ -192,6 +258,7 @@ const workflowSlice = createSlice({
       .addCase(deleteWorkflow.fulfilled, (s, a) => {
         s.workflows = s.workflows.filter((w) => w._id !== a.payload);
         if (s.currentWorkflow?._id === a.payload) s.currentWorkflow = null;
+        if (s.activeWorkflowId === a.payload) s.activeWorkflowId = null;
       });
   },
 });
