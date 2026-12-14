@@ -22,6 +22,8 @@
       "code": "Code"
     },
     "form": {
+      "createTitle": "New chatbot",
+      "editTitle": "Edit {name}",
       "name": "Name",
       "namePlaceholder": "E.g. Sales assistant",
       "systemPrompt": "Initial prompt",

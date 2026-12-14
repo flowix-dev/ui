@@ -88,6 +88,11 @@ export default function AssistantForm({
 
   return (
     <div className="rounded-lg border border-hairline-strong bg-surface-card p-5 shadow-soft">
+      <h2 className="mb-4 text-display text-base text-ink">
+        {initial
+          ? t("assistants.form.editTitle", { name: initial.name })
+          : t("assistants.form.createTitle")}
+      </h2>
       <div className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium text-ink">

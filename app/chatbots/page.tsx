@@ -46,6 +46,7 @@ export default function ChatbotsPage() {
   };
 
   const showForm = creating || editing !== null;
+  const initial = creating ? null : editing;
 
   return (
     <AuthGuard>
@@ -72,7 +73,8 @@ export default function ChatbotsPage() {
         {showForm && (
           <div className="mb-6">
             <ChatbotForm
-              initial={creating ? null : editing}
+              key={initial ? initial._id : "new"}
+              initial={initial}
               models={models}
               onSave={(chatbot) => {
                 setCreating(false);
