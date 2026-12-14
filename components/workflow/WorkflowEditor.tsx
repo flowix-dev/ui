@@ -692,6 +692,18 @@ function WorkflowNodeComponent({ data, selected }: NodeProps) {
   );
 }
 
+function buildNodeInputs(
+  initialNodes: WorkflowNode[],
+  previous?: Record<string, Record<string, unknown>>,
+): Record<string, Record<string, unknown>> {
+  const next: Record<string, Record<string, unknown>> = {};
+  for (const node of initialNodes) {
+    const id = String(node.id);
+    next[id] = previous && id in previous ? previous[id] : { ...node.inputs };
+  }
+  return next;
+}
+
 const nodeTypes: NodeTypes = {
   workflow: WorkflowNodeComponent,
 };
@@ -716,15 +728,24 @@ function EditorInner({
   const [assistants, setAssistants] = useState<
     Array<{ _id: string; name: string }>
   >([]);
+  const initialNodesKey = useMemo(
+    () => JSON.stringify(initialNodes),
+    [initialNodes],
+  );
   const [nodeInputs, setNodeInputs] = useState<
     Record<string, Record<string, unknown>>
-  >(() => {
-    const seed: Record<string, Record<string, unknown>> = {};
-    for (const node of initialNodes) {
-      seed[String(node.id)] = { ...(node.inputs || {}) };
-    }
-    return seed;
-  });
+  >(() => buildNodeInputs(initialNodes));
+  const [inputsSync, setInputsSync] = useState(() => ({
+    workflowId,
+    nodesKey: initialNodesKey,
+  }));
+  if (inputsSync.workflowId !== workflowId) {
+    setInputsSync({ workflowId, nodesKey: initialNodesKey });
+    setNodeInputs(buildNodeInputs(initialNodes));
+  } else if (inputsSync.nodesKey !== initialNodesKey) {
+    setInputsSync({ workflowId, nodesKey: initialNodesKey });
+    setNodeInputs((prev) => buildNodeInputs(initialNodes, prev));
+  }
   const [execSidebarOpen, setExecSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [nodeFiles, setNodeFiles] = useState<Record<string, File | null>>({});
@@ -933,23 +954,15 @@ function EditorInner({
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    const inputs: Record<string, Record<string, unknown>> = {};
-    for (const n of initialNodes) {
-      inputs[String(n.id)] = { ...(n.inputs || {}) };
-    }
-    setNodeInputs(inputs);
-  }, [initialNodes]);
-
   const prevInitialNodesRef = useRef<string>("");
   useEffect(() => {
-    const key = JSON.stringify(initialNodes) + JSON.stringify(initialEdges);
+    const key = initialNodesKey + JSON.stringify(initialEdges);
     if (prevInitialNodesRef.current && prevInitialNodesRef.current !== key) {
       setNodes(rfNodes);
       setEdges(rfEdges);
     }
     prevInitialNodesRef.current = key;
-  }, [initialNodes, initialEdges]);
+  }, [initialNodesKey, initialEdges, rfNodes, rfEdges, setNodes, setEdges]);
 
   useEffect(() => {
     const nodeExecutions = currentExecution?.nodeExecutions;
@@ -1187,6 +1200,7 @@ function EditorInner({
     [
       reactFlowInstance,
       nodes,
+      initialNodes,
       nodeDefMap,
       setNodes,
       setNodeInputs,
