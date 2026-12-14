@@ -193,6 +193,9 @@ function parseSwitchCases(raw: unknown): unknown[] {
   return parseCaseList(trimmed);
 }
 
+const CREDENTIAL_POLL_INTERVAL_MS = 2000;
+const CREDENTIAL_POLL_TIMEOUT_MS = 300000;
+
 function CredentialsButton({
   provider,
   value,
@@ -206,6 +209,9 @@ function CredentialsButton({
   const [connected, setConnected] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timeoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runIdRef = useRef(0);
 
   const refresh = useCallback(() => {
     api
@@ -218,6 +224,18 @@ function CredentialsButton({
       .catch(() => setConnected(false));
   }, [provider, value, onChange]);
 
+  const stopPolling = useCallback(() => {
+    runIdRef.current += 1;
+    if (pollTimerRef.current !== null) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+    if (timeoutTimerRef.current !== null) {
+      clearTimeout(timeoutTimerRef.current);
+      timeoutTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -226,38 +244,54 @@ function CredentialsButton({
     if (connected && !value && onChange) onChange(provider);
   }, [connected, value, onChange, provider]);
 
+  useEffect(() => {
+    return () => stopPolling();
+  }, [stopPolling]);
+
   const handleClick = async () => {
+    stopPolling();
+    const runId = runIdRef.current;
     setBusy(true);
     try {
       const { data } = await api.get(`/credentials/${provider}/auth`);
-      const popup = window.open(data.url, "_blank", "width=620,height=720");
-      if (!popup) {
+      if (runIdRef.current !== runId) return;
+      window.open(
+        data.url,
+        "_blank",
+        "width=620,height=720,noopener,noreferrer",
+      );
+      timeoutTimerRef.current = setTimeout(() => {
+        if (runIdRef.current !== runId) return;
+        stopPolling();
+        setBusy(false);
         alert(t("workflows.editor.popupBlocked"));
-        return;
-      }
-      const timer = setInterval(async () => {
-        try {
-          const { data: status } = await api.get(`/credentials/${provider}`);
-          if (status.connected) {
-            clearInterval(timer);
+      }, CREDENTIAL_POLL_TIMEOUT_MS);
+      pollTimerRef.current = setInterval(() => {
+        if (runIdRef.current !== runId) return;
+        void api
+          .get(`/credentials/${provider}`)
+          .then(({ data: status }) => {
+            if (runIdRef.current !== runId || !status.connected) return;
+            stopPolling();
             setConnected(true);
             setEmail(status.email ?? null);
             setBusy(false);
             if (onChange) onChange(provider);
-          }
-        } catch {
-          // ignore
-        }
-      }, 2000);
-      const closeCheck = setInterval(() => {
-        if (popup.closed) {
-          clearInterval(timer);
-          clearInterval(closeCheck);
-          setBusy(false);
-          refresh();
-        }
-      }, 1000);
+          })
+          .catch((error: unknown) => {
+            if (runIdRef.current !== runId) return;
+            stopPolling();
+            setBusy(false);
+            alert(
+              error instanceof Error
+                ? error.message
+                : t("common.errors.generic"),
+            );
+          });
+      }, CREDENTIAL_POLL_INTERVAL_MS);
     } catch (error) {
+      if (runIdRef.current !== runId) return;
+      stopPolling();
       alert(
         error instanceof Error ? error.message : t("common.errors.generic"),
       );

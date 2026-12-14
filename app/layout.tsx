@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import AppProvider from "@/components/AppProvider";
@@ -49,12 +49,14 @@ export default async function RootLayout({
   const initialLanguage =
     normalizeLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value) ??
     DEFAULT_LANGUAGE;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html lang={initialLanguage} suppressHydrationWarning>
       <head>
         <script
           id="theme-init"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: THEME_INIT }}
         />
       </head>
