@@ -52,6 +52,7 @@ export default function ChatbotChatPage() {
     streamingText,
     streamingToolCalls,
     error,
+    chatsError,
   } = useAppSelector((s) => s.chat);
 
   useEffect(() => {
@@ -142,9 +143,11 @@ export default function ChatbotChatPage() {
       chats={chatbotChats}
       activeChatId={currentChatId}
       loading={loading}
+      error={chatsError}
       onSelect={handleSelectChat}
       onCreate={handleCreateChat}
       onDelete={handleDeleteChat}
+      onRetry={() => dispatch(fetchChats())}
     />
   );
 

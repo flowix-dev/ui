@@ -41,6 +41,7 @@ export default function ChatLayout() {
     streamingText,
     streamingToolCalls,
     error,
+    chatsError,
   } = useAppSelector((state) => state.chat);
 
   const generalChats = useMemo(
@@ -127,9 +128,11 @@ export default function ChatLayout() {
       chats={generalChats}
       activeChatId={currentChatId}
       loading={loading}
+      error={chatsError}
       onSelect={handleSelectChat}
       onCreate={handleCreateChat}
       onDelete={handleDeleteChat}
+      onRetry={() => dispatch(fetchChats())}
     />
   );
 

@@ -1,5 +1,6 @@
 "use client";
 
+import ListErrorState from "@/components/layout/ListErrorState";
 import { Chat } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { Language } from "@/lib/i18n/config";
@@ -8,9 +9,11 @@ interface ChatSidebarProps {
   chats: Chat[];
   activeChatId: string | null;
   loading: boolean;
+  error: string | null;
   onSelect: (chatId: string) => void;
   onCreate: () => void;
   onDelete: (chatId: string) => void;
+  onRetry: () => void;
 }
 
 function timeLabel(
@@ -38,9 +41,11 @@ export default function ChatSidebar({
   chats,
   activeChatId,
   loading,
+  error,
   onSelect,
   onCreate,
   onDelete,
+  onRetry,
 }: ChatSidebarProps) {
   const { t, language } = useI18n();
 
@@ -57,6 +62,8 @@ export default function ChatSidebar({
           <p className="px-2 py-4 text-center text-sm text-muted">
             {t("common.actions.loading")}
           </p>
+        ) : error ? (
+          <ListErrorState onRetry={onRetry} />
         ) : chats.length === 0 ? (
           <p className="px-2 py-4 text-center text-sm text-muted">
             {t("chat.sidebar.empty")}

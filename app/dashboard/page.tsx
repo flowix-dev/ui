@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import ListErrorState from "@/components/layout/ListErrorState";
 import PuterUsage from "@/components/layout/PuterUsage";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -13,7 +14,9 @@ export default function DashboardPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((s) => s.auth);
-  const { executions, total, loading } = useAppSelector((s) => s.execution);
+  const { executions, total, loading, error } = useAppSelector(
+    (s) => s.execution,
+  );
   const { t, language } = useI18n();
 
   useEffect(() => {
@@ -97,6 +100,12 @@ export default function DashboardPage() {
             <div className="p-6 text-center text-sm text-muted">
               {t("dashboard.recent.loading")}
             </div>
+          ) : error ? (
+            <ListErrorState
+              onRetry={() =>
+                dispatch(fetchUserExecutions({ page: 1, limit: 5 }))
+              }
+            />
           ) : executions.length === 0 ? (
             <div className="p-6 text-center text-sm text-muted">
               {t("dashboard.recent.empty")}
@@ -133,7 +142,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {executions.length > 0 && (
+          {!loading && !error && executions.length > 0 && (
             <div className="border-t border-hairline px-6 py-3 text-center">
               <button
                 onClick={() => router.push("/executions")}

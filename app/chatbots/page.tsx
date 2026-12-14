@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import ListErrorState from "@/components/layout/ListErrorState";
 import ChatbotForm from "@/components/chatbots/ChatbotForm";
 import EmbedSnippet from "@/components/chatbots/EmbedSnippet";
 import { chatbotsApi, modelApi } from "@/lib/api";
@@ -16,22 +17,33 @@ export default function ChatbotsPage() {
   const [chatbots, setChatbots] = useState<Chatbot[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Chatbot | null>(null);
   const [creating, setCreating] = useState(false);
   const [viewingSnippet, setViewingSnippet] = useState<Chatbot | null>(null);
 
-  const refresh = () => {
-    chatbotsApi.list().then(({ data }) => setChatbots(data.chatbots));
-  };
-
-  useEffect(() => {
-    Promise.all([chatbotsApi.list(), modelApi.list()])
+  const load = useCallback(() => {
+    return Promise.all([chatbotsApi.list(), modelApi.list()])
       .then(([c, m]) => {
         setChatbots(c.data.chatbots);
         setModels(m.data.models);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => setLoading(false));
   }, []);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const handleDelete = async (chatbot: Chatbot) => {
     if (!confirm(t("chatbots.list.confirmDelete", { name: chatbot.name }))) {
@@ -39,7 +51,7 @@ export default function ChatbotsPage() {
     }
     try {
       await chatbotsApi.delete(chatbot._id);
-      refresh();
+      load();
     } catch {
       alert(t("chatbots.list.deleteError"));
     }
@@ -79,7 +91,7 @@ export default function ChatbotsPage() {
               onSave={(chatbot) => {
                 setCreating(false);
                 setEditing(chatbot);
-                refresh();
+                load();
               }}
               onCancel={() => {
                 setCreating(false);
@@ -99,6 +111,8 @@ export default function ChatbotsPage() {
           <div className="py-12 text-center text-sm text-muted">
             {t("chatbots.list.loading")}
           </div>
+        ) : error ? (
+          <ListErrorState onRetry={retry} />
         ) : chatbots.length === 0 ? (
           !showForm && (
             <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">
