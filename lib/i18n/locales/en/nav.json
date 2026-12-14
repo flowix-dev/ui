@@ -29,7 +29,11 @@
       "workflows": "Workflows",
       "assistants": "Assistants",
       "chat": "Chat",
-      "executions": "Executions"
+      "executions": "Executions",
+      "chatbots": "Chatbots",
+      "profile": "Profile",
+      "more": "More",
+      "primaryLabel": "Main navigation"
     }
   }
 }
