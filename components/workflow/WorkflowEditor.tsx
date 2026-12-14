@@ -10,6 +10,8 @@ import ReactFlow, {
   useReactFlow,
   type Node,
   type Edge,
+  type NodeChange,
+  type EdgeChange,
   type Connection,
   type NodeTypes,
   type NodeProps,
@@ -35,8 +37,11 @@ import {
   setExecutionRunning,
   updateExecutionStatus,
 } from "@/store/executionSlice";
+import { markWorkflowDirty, resetWorkflowDirty } from "@/store/workflowSlice";
+import { useUnsavedChangesGuard } from "@/lib/useUnsavedChangesGuard";
 import ExecutionSidebar from "./ExecutionSidebar";
 import WorkflowChat from "./WorkflowChat";
+import SaveStatusBar from "./SaveStatusBar";
 
 interface WorkflowEditorProps {
   workflowId: string;
@@ -793,9 +798,18 @@ function EditorInner({
     defId: string;
   } | null>(null);
   const { running, currentExecution } = useAppSelector((s) => s.execution);
+  const { dirty, saveStatus, saveError } = useAppSelector((s) => s.workflow);
   const dispatch = useAppDispatch();
   const [isDark, setIsDark] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+
+  useUnsavedChangesGuard(dirty, t("workflows.editor.unsavedConfirm"));
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetWorkflowDirty());
+    };
+  }, [dispatch]);
 
   const handleCancelExecution = async () => {
     if (!currentExecution?._id || cancelling) return;
@@ -896,6 +910,17 @@ function EditorInner({
     [assistants],
   );
 
+  const handleNodeInputChange = useCallback(
+    (nodeId: string, key: string, value: unknown) => {
+      setNodeInputs((prev) => ({
+        ...prev,
+        [nodeId]: { ...prev[nodeId], [key]: value },
+      }));
+      dispatch(markWorkflowDirty());
+    },
+    [dispatch],
+  );
+
   const rfNodes: Node[] = useMemo(
     () =>
       initialNodes.map((n) => {
@@ -925,12 +950,8 @@ function EditorInner({
                 [String(n.id)]: file ?? null,
               }));
             },
-            onInputChange: (key: string, value: unknown) => {
-              setNodeInputs((prev) => ({
-                ...prev,
-                [String(n.id)]: { ...prev[String(n.id)], [key]: value },
-              }));
-            },
+            onInputChange: (key: string, value: unknown) =>
+              handleNodeInputChange(String(n.id), key, value),
           },
         };
       }),
@@ -942,6 +963,7 @@ function EditorInner({
       nodeFiles,
       modelOptions,
       assistantOptions,
+      handleNodeInputChange,
       localized,
       t,
     ],
@@ -963,6 +985,30 @@ function EditorInner({
 
   const [nodes, setNodes, onNodesChange] = useNodesState(rfNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(rfEdges);
+
+  const handleNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      if (
+        changes.some(
+          (change) => change.type !== "select" && change.type !== "dimensions",
+        )
+      ) {
+        dispatch(markWorkflowDirty());
+      }
+      onNodesChange(changes);
+    },
+    [dispatch, onNodesChange],
+  );
+
+  const handleEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      if (changes.some((change) => change.type !== "select")) {
+        dispatch(markWorkflowDirty());
+      }
+      onEdgesChange(changes);
+    },
+    [dispatch, onEdgesChange],
+  );
 
   useEffect(() => {
     if (!running || !currentExecution?._id) {
@@ -1146,8 +1192,9 @@ function EditorInner({
           filtered,
         );
       });
+      dispatch(markWorkflowDirty());
     },
-    [setEdges, getPortType, t],
+    [setEdges, getPortType, t, dispatch],
   );
 
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -1219,16 +1266,13 @@ function EditorInner({
                 [String(newId)]: file ?? null,
               }));
             },
-            onInputChange: (key: string, value: unknown) => {
-              setNodeInputs((prev) => ({
-                ...prev,
-                [String(newId)]: { ...prev[String(newId)], [key]: value },
-              }));
-            },
+            onInputChange: (key: string, value: unknown) =>
+              handleNodeInputChange(String(newId), key, value),
           },
         },
       ]);
 
+      dispatch(markWorkflowDirty());
       dragDataRef.current = null;
     },
     [
@@ -1238,6 +1282,8 @@ function EditorInner({
       nodeDefMap,
       setNodes,
       setNodeInputs,
+      handleNodeInputChange,
+      dispatch,
       modelOptions,
       assistantOptions,
       localized,
@@ -1536,8 +1582,17 @@ function EditorInner({
           >
             {t("workflows.editor.assistant")}
           </button>
-          <div className="ml-auto text-xs text-muted">
-            {t("workflows.editor.hint")}
+          <div className="ml-auto flex items-center gap-3">
+            <SaveStatusBar
+              status={saveStatus}
+              error={saveError}
+              dirty={dirty}
+              saving={saving}
+              onRetry={handleSave}
+            />
+            <span className="text-xs text-muted">
+              {t("workflows.editor.hint")}
+            </span>
           </div>
         </div>
 
@@ -1552,8 +1607,8 @@ function EditorInner({
             <ReactFlow
               nodes={nodes}
               edges={edges}
-              onNodesChange={onNodesChange}
-              onEdgesChange={onEdgesChange}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
               onConnect={onConnect}
               onNodeDoubleClick={handleNodeDoubleClick}
               nodeTypes={nodeTypes}

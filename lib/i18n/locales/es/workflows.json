@@ -58,7 +58,14 @@
       "incompatibleTypes": "Tipos incompatibles: no se puede conectar {source} → {target}",
       "fileUploadRequired": "Elegí un archivo en el nodo File Upload antes de ejecutar.",
       "childWorkflowName": "Workflow hijo",
-      "childWorkflowError": "No se pudo crear el workflow hijo."
+      "childWorkflowError": "No se pudo crear el workflow hijo.",
+      "saveStatus": {
+        "saving": "Guardando…",
+        "saved": "Guardado hace un momento",
+        "failed": "No se pudo guardar"
+      },
+      "unsavedChanges": "Cambios sin guardar",
+      "unsavedConfirm": "Tenés cambios sin guardar. ¿Seguro que querés salir?"
     },
     "execution": {
       "title": "Ejecución",

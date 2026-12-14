@@ -21,6 +21,7 @@ export default function WorkflowEditorPage() {
     currentWorkflow: wf,
     loading,
     saving,
+    dirty,
   } = useAppSelector((s) => s.workflow);
 
   useEffect(() => {
@@ -69,6 +70,24 @@ export default function WorkflowEditorPage() {
     );
   }
 
+  const confirmLeave = (): boolean =>
+    !dirty || window.confirm(t("workflows.editor.unsavedConfirm"));
+
+  const handleBackWorkflows = (): void => {
+    if (!confirmLeave()) {
+      return;
+    }
+    router.push("/workflows");
+  };
+
+  const handleBackParent = (): void => {
+    if (!confirmLeave()) {
+      return;
+    }
+    saveRef.current?.();
+    router.push(`/workflows/${wf.parentWorkflowId}`);
+  };
+
   return (
     <AuthGuard>
       <div className="flex flex-col h-screen">
@@ -77,17 +96,14 @@ export default function WorkflowEditorPage() {
           <div className="bg-surface-card shrink-0 border-b border-hairline-strong px-6 py-3">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => router.push("/workflows")}
+                onClick={handleBackWorkflows}
                 className="text-sm text-link hover:underline cursor-pointer"
               >
                 {t("workflows.page.backWorkflows")}
               </button>
               {wf.parentWorkflowId && (
                 <button
-                  onClick={() => {
-                    saveRef.current?.();
-                    router.push(`/workflows/${wf.parentWorkflowId}`);
-                  }}
+                  onClick={handleBackParent}
                   className="text-sm text-link hover:underline cursor-pointer"
                 >
                   {t("workflows.page.backParent")}

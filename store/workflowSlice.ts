@@ -13,12 +13,19 @@ interface Workflow {
   updatedAt: string;
 }
 
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
+
 interface WorkflowState {
   workflows: Workflow[];
   currentWorkflow: Workflow | null;
   loading: boolean;
   saving: boolean;
   error: string | null;
+  saveStatus: SaveStatus;
+  saveError: string | null;
+  dirty: boolean;
+  editCount: number;
+  pendingEditCount: number;
 }
 
 const initialState: WorkflowState = {
@@ -27,6 +34,11 @@ const initialState: WorkflowState = {
   loading: false,
   saving: false,
   error: null,
+  saveStatus: "idle",
+  saveError: null,
+  dirty: false,
+  editCount: 0,
+  pendingEditCount: 0,
 };
 
 export const fetchWorkflows = createAsyncThunk(
@@ -99,6 +111,17 @@ const workflowSlice = createSlice({
         state.currentWorkflow.edges = action.payload;
       }
     },
+    markWorkflowDirty(state) {
+      state.dirty = true;
+      state.editCount += 1;
+      if (state.saveStatus === "saved" || state.saveStatus === "error") {
+        state.saveStatus = "idle";
+        state.saveError = null;
+      }
+    },
+    resetWorkflowDirty(state) {
+      state.dirty = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -117,10 +140,16 @@ const workflowSlice = createSlice({
       .addCase(fetchWorkflow.pending, (s) => {
         s.loading = true;
         s.error = null;
+        s.saveStatus = "idle";
+        s.saveError = null;
+        s.dirty = false;
       })
       .addCase(fetchWorkflow.fulfilled, (s, a) => {
         s.loading = false;
         s.currentWorkflow = a.payload;
+        s.saveStatus = "idle";
+        s.saveError = null;
+        s.dirty = false;
       })
       .addCase(fetchWorkflow.rejected, (s, a) => {
         s.loading = false;
@@ -140,16 +169,25 @@ const workflowSlice = createSlice({
       })
       .addCase(saveWorkflow.pending, (s) => {
         s.saving = true;
+        s.saveStatus = "saving";
+        s.saveError = null;
+        s.pendingEditCount = s.editCount;
       })
       .addCase(saveWorkflow.fulfilled, (s, a) => {
         s.saving = false;
+        s.saveStatus = "saved";
+        s.saveError = null;
         s.currentWorkflow = a.payload;
         const idx = s.workflows.findIndex((w) => w._id === a.payload._id);
         if (idx >= 0) s.workflows[idx] = a.payload;
+        if (s.editCount === s.pendingEditCount) s.dirty = false;
       })
       .addCase(saveWorkflow.rejected, (s, a) => {
+        const message = a.error.message || "Failed to save";
         s.saving = false;
-        s.error = a.error.message || "Failed to save";
+        s.saveStatus = "error";
+        s.saveError = message;
+        s.error = message;
       })
       .addCase(deleteWorkflow.fulfilled, (s, a) => {
         s.workflows = s.workflows.filter((w) => w._id !== a.payload);
@@ -162,5 +200,7 @@ export const {
   clearCurrentWorkflow,
   updateWorkflowNodes,
   updateWorkflowEdges,
+  markWorkflowDirty,
+  resetWorkflowDirty,
 } = workflowSlice.actions;
 export default workflowSlice.reducer;

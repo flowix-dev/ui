@@ -23,9 +23,13 @@ export default function Navbar() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((s) => s.auth);
+  const { dirty } = useAppSelector((s) => s.workflow);
   const { t } = useI18n();
 
   const handleLogout = async () => {
+    if (dirty && !window.confirm(t("workflows.editor.unsavedConfirm"))) {
+      return;
+    }
     await dispatch(logout());
     router.push("/login");
   };

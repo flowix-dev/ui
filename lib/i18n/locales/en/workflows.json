@@ -58,7 +58,14 @@
       "incompatibleTypes": "Incompatible types: cannot connect {source} → {target}",
       "fileUploadRequired": "Choose a file in the File Upload node before running.",
       "childWorkflowName": "Child workflow",
-      "childWorkflowError": "Could not create the child workflow."
+      "childWorkflowError": "Could not create the child workflow.",
+      "saveStatus": {
+        "saving": "Saving…",
+        "saved": "Saved just now",
+        "failed": "Save failed"
+      },
+      "unsavedChanges": "Unsaved changes",
+      "unsavedConfirm": "You have unsaved changes. Are you sure you want to leave?"
     },
     "execution": {
       "title": "Execution",
