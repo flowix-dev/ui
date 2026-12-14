@@ -1,6 +1,8 @@
 {
   "common": {
     "appName": "Flowix",
+    "loadError": "No se pudieron cargar los datos. Intentá de nuevo.",
+    "retry": "Reintentar",
     "meta": {
       "title": "Flowix — Automatización, asistentes y chat con IA",
       "description": "Crea workflows de automatización, asistentes y chatbots, y chatea con los modelos más avanzados desde una sola plataforma."

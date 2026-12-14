@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import ListErrorState from "@/components/layout/ListErrorState";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchUserExecutions } from "@/store/executionSlice";
@@ -12,7 +13,7 @@ export default function ExecutionsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { t, language } = useI18n();
-  const { executions, total, loading, limit } = useAppSelector(
+  const { executions, total, loading, error, limit } = useAppSelector(
     (s) => s.execution,
   );
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,6 +54,12 @@ export default function ExecutionsPage() {
           <div className="py-12 text-center text-sm text-muted">
             {t("executions.list.loading")}
           </div>
+        ) : error ? (
+          <ListErrorState
+            onRetry={() =>
+              dispatch(fetchUserExecutions({ page: currentPage, limit }))
+            }
+          />
         ) : executions.length === 0 ? (
           <div className="py-12 text-center text-sm text-muted">
             {t("executions.list.empty")}

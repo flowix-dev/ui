@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import ListErrorState from "@/components/layout/ListErrorState";
 import AssistantForm from "@/components/assistants/AssistantForm";
 import { assistantsApi, modelApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -15,21 +16,32 @@ export default function AssistantsPage() {
   const [assistants, setAssistants] = useState<Assistant[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Assistant | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const refresh = () => {
-    assistantsApi.list().then(({ data }) => setAssistants(data.assistants));
-  };
-
-  useEffect(() => {
-    Promise.all([assistantsApi.list(), modelApi.list()])
+  const load = useCallback(() => {
+    return Promise.all([assistantsApi.list(), modelApi.list()])
       .then(([a, m]) => {
         setAssistants(a.data.assistants);
         setModels(m.data.models);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => setLoading(false));
   }, []);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const handleDelete = async (assistant: Assistant) => {
     if (
@@ -39,7 +51,7 @@ export default function AssistantsPage() {
     }
     try {
       await assistantsApi.delete(assistant._id);
-      refresh();
+      load();
     } catch {
       alert(t("assistants.list.deleteError"));
     }
@@ -79,7 +91,7 @@ export default function AssistantsPage() {
               onSave={(assistant) => {
                 setCreating(false);
                 setEditing(assistant);
-                refresh();
+                load();
               }}
               onCancel={() => {
                 setCreating(false);
@@ -93,6 +105,8 @@ export default function AssistantsPage() {
           <div className="py-12 text-center text-sm text-muted">
             {t("common.actions.loading")}
           </div>
+        ) : error ? (
+          <ListErrorState onRetry={retry} />
         ) : assistants.length === 0 ? (
           !showForm && (
             <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">

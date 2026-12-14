@@ -178,13 +178,16 @@ const chatSlice = createSlice({
     builder
       .addCase(fetchChats.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.loading = false;
+        state.error = null;
         state.chats = action.payload;
       })
-      .addCase(fetchChats.rejected, (state) => {
+      .addCase(fetchChats.rejected, (state, action) => {
         state.loading = false;
+        state.error = action.error.message || "Failed to load chats";
       })
       .addCase(fetchChat.fulfilled, (state, action) => {
         state.currentChatId = action.payload.chat._id;

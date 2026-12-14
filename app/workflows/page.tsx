@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import ListErrorState from "@/components/layout/ListErrorState";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
@@ -15,7 +16,7 @@ import {
 export default function WorkflowsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { workflows, loading } = useAppSelector((s) => s.workflow);
+  const { workflows, loading, error } = useAppSelector((s) => s.workflow);
   const { t, language } = useI18n();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
@@ -80,6 +81,8 @@ export default function WorkflowsPage() {
           <div className="py-12 text-center text-sm text-muted">
             {t("workflows.list.loading")}
           </div>
+        ) : error ? (
+          <ListErrorState onRetry={() => dispatch(fetchWorkflows())} />
         ) : workflows.length === 0 ? (
           <div className="rounded-lg border border-hairline-strong bg-surface-card py-12 text-center shadow-soft">
             <p className="mb-4 text-sm text-body">

@@ -142,9 +142,11 @@ export default function AssistantChatPage() {
       chats={assistantChats}
       activeChatId={currentChatId}
       loading={loading}
+      error={error}
       onSelect={handleSelectChat}
       onCreate={handleCreateChat}
       onDelete={handleDeleteChat}
+      onRetry={() => dispatch(fetchChats())}
     />
   );
 
