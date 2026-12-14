@@ -30,9 +30,8 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
   const {
     currentWorkflow: wf,
     activeWorkflowId,
-    loading,
-    error,
-    errorStatus,
+    loadError,
+    loadErrorStatus,
     saving,
     dirty,
   } = useAppSelector((s) => s.workflow);
@@ -71,18 +70,18 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
     dispatch(runWorkflow({ workflowId: wf._id, file }));
   };
 
-  if (activeWorkflowId === workflowId && error !== null) {
+  if (activeWorkflowId === workflowId && loadError !== null) {
     return (
       <AuthGuard>
         <Navbar />
         <div className="flex h-[calc(100vh-56px)] flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-base text-ink">
-            {errorStatus === 404
+            {loadErrorStatus === 404
               ? t("workflows.page.notFound")
               : t("workflows.page.loadError")}
           </p>
-          {errorStatus !== 404 && error && (
-            <p className="text-sm text-semantic-error">{error}</p>
+          {loadErrorStatus !== 404 && loadError && (
+            <p className="text-sm text-semantic-error">{loadError}</p>
           )}
           <div className="flex items-center gap-3">
             <button
@@ -111,7 +110,7 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
         <Navbar />
         <div
           className="flex h-[calc(100vh-56px)] items-center justify-center text-muted"
-          aria-busy={loading}
+          aria-busy="true"
         >
           {t("workflows.page.loading")}
         </div>

@@ -24,6 +24,8 @@ interface WorkflowState {
   saving: boolean;
   error: string | null;
   errorStatus: number | null;
+  loadError: string | null;
+  loadErrorStatus: number | null;
   saveStatus: SaveStatus;
   saveError: string | null;
   dirty: boolean;
@@ -44,6 +46,8 @@ const initialState: WorkflowState = {
   saving: false,
   error: null,
   errorStatus: null,
+  loadError: null,
+  loadErrorStatus: null,
   saveStatus: "idle",
   saveError: null,
   dirty: false,
@@ -146,6 +150,8 @@ const workflowSlice = createSlice({
       state.saving = false;
       state.error = null;
       state.errorStatus = null;
+      state.loadError = null;
+      state.loadErrorStatus = null;
       state.saveStatus = "idle";
       state.saveError = null;
       state.dirty = false;
@@ -192,6 +198,8 @@ const workflowSlice = createSlice({
         s.saving = false;
         s.error = null;
         s.errorStatus = null;
+        s.loadError = null;
+        s.loadErrorStatus = null;
         s.saveStatus = "idle";
         s.saveError = null;
         s.dirty = false;
@@ -201,6 +209,8 @@ const workflowSlice = createSlice({
           return;
         }
         s.loading = false;
+        s.loadError = null;
+        s.loadErrorStatus = null;
         s.currentWorkflow = a.payload;
         s.saveStatus = "idle";
         s.saveError = null;
@@ -210,10 +220,14 @@ const workflowSlice = createSlice({
         if (a.meta.arg !== s.activeWorkflowId) {
           return;
         }
-        s.loading = false;
-        s.error =
+        const message =
           a.payload?.message ?? a.error.message ?? "Failed to load workflow";
-        s.errorStatus = a.payload?.status ?? null;
+        const status = a.payload?.status ?? null;
+        s.loading = false;
+        s.error = message;
+        s.errorStatus = status;
+        s.loadError = message;
+        s.loadErrorStatus = status;
       })
       .addCase(createWorkflow.pending, (s) => {
         s.loading = true;

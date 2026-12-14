@@ -621,13 +621,17 @@ function WorkflowNodeComponent({ id, data, selected }: NodeProps) {
           event.stopPropagation();
           onRequestDelete?.(nodeId);
         }}
-        onKeyDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.stopPropagation();
+          }
+        }}
         aria-label={deleteLabel}
         title={deleteLabel}
         className={`nodrag nopan absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md border border-hairline-strong bg-surface-card text-muted transition hover:border-semantic-error hover:text-semantic-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
           selected
             ? "opacity-100"
-            : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+            : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
         }`}
       >
         <svg
@@ -648,7 +652,7 @@ function WorkflowNodeComponent({ id, data, selected }: NodeProps) {
         </svg>
       </button>
       <div
-        className="mb-2 pr-6 text-sm font-semibold text-ink"
+        className="mb-2 pr-8 text-sm font-semibold text-ink"
         title={localized(nodeDef?.description)}
       >
         {label}
