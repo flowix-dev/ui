@@ -200,6 +200,22 @@ function parseSwitchCases(raw: unknown): unknown[] {
 
 const CREDENTIAL_POLL_INTERVAL_MS = 2000;
 const CREDENTIAL_POLL_TIMEOUT_MS = 300000;
+const NODE_CENTER_OFFSET_X = 100;
+const NODE_CENTER_OFFSET_Y = 40;
+const CLICK_ADD_CASCADE_STEP = 24;
+const CLICK_ADD_CASCADE_WRAP = 8;
+
+type NodeCreationSource = {
+  def: NodeDef | undefined;
+  defId: string;
+  fallbackName?: string;
+  fallbackFnKey?: string;
+};
+
+type FlowPosition = {
+  x: number;
+  y: number;
+};
 
 function CredentialsButton({
   provider,
@@ -797,6 +813,9 @@ function EditorInner({
     defName: string;
     defId: string;
   } | null>(null);
+  const lastAllocatedIdRef = useRef(0);
+  const clickAddCountRef = useRef(0);
+  const [announcement, setAnnouncement] = useState("");
   const { running, currentExecution } = useAppSelector((s) => s.execution);
   const { dirty, saveStatus, saveError } = useAppSelector((s) => s.workflow);
   const dispatch = useAppDispatch();
@@ -1202,56 +1221,51 @@ function EditorInner({
     event.dataTransfer.dropEffect = "move";
   }, []);
 
-  const onDrop = useCallback(
-    (event: React.DragEvent) => {
-      event.preventDefault();
-      let defId: string | null = null;
-      try {
-        const json = event.dataTransfer.getData("application/json");
-        if (json) defId = (JSON.parse(json) as { defId: string }).defId;
-      } catch {}
-      if (!defId) defId = event.dataTransfer.getData("text/plain") || null;
-      const dragData = dragDataRef.current;
-      if (!defId) defId = dragData?.defId ?? null;
-      if (!defId) return;
+  const allocateNodeId = useCallback((): number => {
+    let maxId = lastAllocatedIdRef.current;
+    for (const node of nodes) {
+      maxId = Math.max(maxId, parseInt(node.id) || 0);
+    }
+    for (const node of initialNodes) {
+      maxId = Math.max(maxId, node.id || 0);
+    }
+    const newId = maxId + 1;
+    lastAllocatedIdRef.current = newId;
+    return newId;
+  }, [nodes, initialNodes]);
 
-      const maxId = Math.max(
-        0,
-        ...nodes.map((n) => parseInt(n.id) || 0),
-        ...initialNodes.map((n) => n.id || 0),
-      );
-      const newId = maxId + 1;
-
-      const position = reactFlowInstance.screenToFlowPosition({
-        x: event.clientX,
-        y: event.clientY,
-      });
-
-      const def =
-        nodeDefMap.get(defId) ||
-        (dragData ? nodeDefMap.get(dragData.defId) : undefined);
+  const createNode = useCallback(
+    (
+      source: NodeCreationSource,
+      position: FlowPosition,
+      newId: number,
+    ): void => {
+      const { def, defId, fallbackName, fallbackFnKey } = source;
       const defaultInputs: Record<string, unknown> = {};
       if (def) {
         for (const input of def.inputs) {
-          if (input.defaultValue !== undefined)
+          if (input.defaultValue !== undefined) {
             defaultInputs[input.key] = input.defaultValue;
+          }
         }
       }
-      setNodeInputs((prev) => ({ ...prev, [String(newId)]: defaultInputs }));
+      const name =
+        localized(def?.title) ||
+        def?.name ||
+        fallbackName ||
+        t("workflows.execution.nodeFallback", { id: newId });
+      const nodeKey = String(newId);
 
+      setNodeInputs((prev) => ({ ...prev, [nodeKey]: defaultInputs }));
       setNodes((nds) => [
         ...nds,
         {
-          id: String(newId),
+          id: nodeKey,
           type: "workflow",
           position: { x: position.x, y: position.y },
           data: {
-            label:
-              localized(def?.title) ||
-              def?.name ||
-              dragData?.defName ||
-              t("workflows.execution.nodeFallback", { id: newId }),
-            fnKey: def?.fnKey ?? dragData?.fnKey ?? "",
+            label: name,
+            fnKey: def?.fnKey ?? fallbackFnKey ?? "",
             nodeDefinitionId: def?._id ?? defId,
             nodeId: newId,
             nodeDef: def,
@@ -1263,32 +1277,99 @@ function EditorInner({
             onNodeFileSelect: (file: File | null) => {
               setNodeFiles((prev) => ({
                 ...prev,
-                [String(newId)]: file ?? null,
+                [nodeKey]: file ?? null,
               }));
             },
             onInputChange: (key: string, value: unknown) =>
-              handleNodeInputChange(String(newId), key, value),
+              handleNodeInputChange(nodeKey, key, value),
           },
         },
       ]);
-
       dispatch(markWorkflowDirty());
-      dragDataRef.current = null;
+      setAnnouncement(t("workflows.editor.nodeAdded", { name, id: newId }));
     },
     [
-      reactFlowInstance,
-      nodes,
-      initialNodes,
-      nodeDefMap,
-      setNodes,
+      localized,
+      t,
       setNodeInputs,
+      setNodes,
       handleNodeInputChange,
       dispatch,
       modelOptions,
       assistantOptions,
-      localized,
-      t,
     ],
+  );
+
+  const addNodeAtCenter = useCallback(
+    (clickedDef: NodeDef): void => {
+      const rect = reactFlowWrapper.current?.getBoundingClientRect();
+      if (!rect) {
+        return;
+      }
+      const def = nodeDefMap.get(clickedDef._id) ?? clickedDef;
+      const center = reactFlowInstance.screenToFlowPosition({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      });
+      const step =
+        (clickAddCountRef.current % CLICK_ADD_CASCADE_WRAP) *
+        CLICK_ADD_CASCADE_STEP;
+      clickAddCountRef.current += 1;
+      const position: FlowPosition = {
+        x: center.x - NODE_CENTER_OFFSET_X + step,
+        y: center.y - NODE_CENTER_OFFSET_Y + step,
+      };
+      const newId = allocateNodeId();
+      createNode(
+        {
+          def,
+          defId: def._id,
+          fallbackName: localized(def.title) || def.name,
+          fallbackFnKey: def.fnKey,
+        },
+        position,
+        newId,
+      );
+    },
+    [reactFlowInstance, nodeDefMap, allocateNodeId, createNode, localized],
+  );
+
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      event.preventDefault();
+      let defId: string | null = null;
+      try {
+        const json = event.dataTransfer.getData("application/json");
+        if (json) defId = (JSON.parse(json) as { defId: string }).defId;
+      } catch {
+        defId = null;
+      }
+      if (!defId) defId = event.dataTransfer.getData("text/plain") || null;
+      const dragData = dragDataRef.current;
+      if (!defId) defId = dragData?.defId ?? null;
+      if (!defId) return;
+
+      const position = reactFlowInstance.screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+      const def =
+        nodeDefMap.get(defId) ||
+        (dragData ? nodeDefMap.get(dragData.defId) : undefined);
+      const newId = allocateNodeId();
+      createNode(
+        {
+          def,
+          defId,
+          fallbackName: dragData?.defName,
+          fallbackFnKey: dragData?.fnKey,
+        },
+        position,
+        newId,
+      );
+      dragDataRef.current = null;
+    },
+    [reactFlowInstance, nodeDefMap, allocateNodeId, createNode],
   );
 
   const fileUploadDefIds = useMemo(() => {
@@ -1474,46 +1555,58 @@ function EditorInner({
                 </button>
                 {open && (
                   <div className="mt-1 space-y-1.5">
-                    {defs.map((def) => (
-                      <div
-                        key={`${def._id}-${nodeSearch}`}
-                        draggable
-                        data-def-id={def._id}
-                        data-fn-key={def.fnKey}
-                        data-def-name={localized(def.title) || def.name}
-                        title={`${def.fnKey} ${def._id}`}
-                        onDragStart={(e) => {
-                          const el = e.currentTarget as HTMLElement;
-                          const id = el.getAttribute("data-def-id") ?? def._id;
-                          const fnKey =
-                            el.getAttribute("data-fn-key") ?? def.fnKey;
-                          const name =
-                            el.getAttribute("data-def-name") ??
-                            localized(def.title) ??
-                            def.name;
-                          const payload = JSON.stringify({ defId: id, fnKey });
-                          dragDataRef.current = {
-                            fnKey,
-                            defName: name,
-                            defId: id,
-                          };
-                          e.dataTransfer.setData("text/plain", id);
-                          e.dataTransfer.setData("application/json", payload);
-                          e.dataTransfer.effectAllowed = "move";
-                        }}
-                        onDragEnd={() => {
-                          setTimeout(() => {
-                            dragDataRef.current = null;
-                          }, 100);
-                        }}
-                        className="cursor-grab rounded-md border border-hairline-strong bg-surface-card p-3 text-sm transition hover:border-primary/50 hover:bg-surface-strong active:cursor-grabbing"
-                      >
-                        <div className="font-medium text-ink">
-                          {localized(def.title) || def.name}
-                        </div>
-                        <div className="text-xs text-muted">{def.fnKey}</div>
-                      </div>
-                    ))}
+                    {defs.map((def) => {
+                      const name = localized(def.title) || def.name;
+                      return (
+                        <button
+                          key={`${def._id}-${nodeSearch}`}
+                          type="button"
+                          draggable
+                          data-def-id={def._id}
+                          data-fn-key={def.fnKey}
+                          data-def-name={name}
+                          title={`${def.fnKey} ${def._id}`}
+                          aria-label={t("workflows.editor.addNode", { name })}
+                          onClick={() => addNodeAtCenter(def)}
+                          onDragStart={(e) => {
+                            const el = e.currentTarget;
+                            const id =
+                              el.getAttribute("data-def-id") ?? def._id;
+                            const fnKey =
+                              el.getAttribute("data-fn-key") ?? def.fnKey;
+                            const dragName =
+                              el.getAttribute("data-def-name") ??
+                              localized(def.title) ??
+                              def.name;
+                            const payload = JSON.stringify({
+                              defId: id,
+                              fnKey,
+                            });
+                            dragDataRef.current = {
+                              fnKey,
+                              defName: dragName,
+                              defId: id,
+                            };
+                            e.dataTransfer.setData("text/plain", id);
+                            e.dataTransfer.setData("application/json", payload);
+                            e.dataTransfer.effectAllowed = "move";
+                          }}
+                          onDragEnd={() => {
+                            setTimeout(() => {
+                              dragDataRef.current = null;
+                            }, 100);
+                          }}
+                          className="block w-full cursor-grab rounded-md border border-hairline-strong bg-surface-card p-3 text-left text-sm transition hover:border-primary/50 hover:bg-surface-strong focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:cursor-grabbing"
+                        >
+                          <span className="block font-medium text-ink">
+                            {name}
+                          </span>
+                          <span className="block text-xs text-muted">
+                            {def.fnKey}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1641,6 +1734,14 @@ function EditorInner({
           />
         </div>
       </div>
+      <span
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </span>
     </div>
   );
 }
