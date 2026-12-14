@@ -197,10 +197,14 @@ export default function AssistantForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <label
+            htmlFor="assistant-model"
+            className="mb-1 block text-sm font-medium text-ink"
+          >
             {t("assistants.form.model")}
           </label>
           <select
+            id="assistant-model"
             value={model}
             onChange={(e) => setModel(e.target.value)}
             className={inputClassName}
@@ -214,9 +218,9 @@ export default function AssistantForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <p className="mb-1 block text-sm font-medium text-ink">
             {t("assistants.form.filesLabel")}
-          </label>
+          </p>
           {initial ? (
             <div className="space-y-2">
               {files.length > 0 && (

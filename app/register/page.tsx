@@ -123,10 +123,14 @@ export default function RegisterPage() {
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div className="flex gap-3">
                   <div className="flex-1">
-                    <label className="mb-1 block text-sm font-medium text-ink">
+                    <label
+                      htmlFor="register-first-name"
+                      className="mb-1 block text-sm font-medium text-ink"
+                    >
                       {t("auth.register.firstName")}
                     </label>
                     <input
+                      id="register-first-name"
                       type="text"
                       required
                       value={firstName}
@@ -135,10 +139,14 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="mb-1 block text-sm font-medium text-ink">
+                    <label
+                      htmlFor="register-last-name"
+                      className="mb-1 block text-sm font-medium text-ink"
+                    >
                       {t("auth.register.lastName")}
                     </label>
                     <input
+                      id="register-last-name"
                       type="text"
                       required
                       value={lastName}
@@ -149,10 +157,14 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-ink">
+                  <label
+                    htmlFor="register-email"
+                    className="mb-1 block text-sm font-medium text-ink"
+                  >
                     Email
                   </label>
                   <input
+                    id="register-email"
                     type="email"
                     required
                     value={email}
@@ -163,10 +175,14 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-ink">
+                  <label
+                    htmlFor="register-password"
+                    className="mb-1 block text-sm font-medium text-ink"
+                  >
                     {t("auth.register.password")}
                   </label>
                   <input
+                    id="register-password"
                     type="password"
                     required
                     minLength={8}
