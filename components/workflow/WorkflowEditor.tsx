@@ -249,16 +249,17 @@ function CredentialsButton({
   }, [stopPolling]);
 
   const handleClick = async () => {
+    stopPolling();
+    const runId = runIdRef.current;
     setBusy(true);
     try {
       const { data } = await api.get(`/credentials/${provider}/auth`);
+      if (runIdRef.current !== runId) return;
       window.open(
         data.url,
         "_blank",
         "width=620,height=720,noopener,noreferrer",
       );
-      stopPolling();
-      const runId = runIdRef.current;
       timeoutTimerRef.current = setTimeout(() => {
         if (runIdRef.current !== runId) return;
         stopPolling();
@@ -277,9 +278,19 @@ function CredentialsButton({
             setBusy(false);
             if (onChange) onChange(provider);
           })
-          .catch(() => undefined);
+          .catch((error: unknown) => {
+            if (runIdRef.current !== runId) return;
+            stopPolling();
+            setBusy(false);
+            alert(
+              error instanceof Error
+                ? error.message
+                : t("common.errors.generic"),
+            );
+          });
       }, CREDENTIAL_POLL_INTERVAL_MS);
     } catch (error) {
+      if (runIdRef.current !== runId) return;
       stopPolling();
       alert(
         error instanceof Error ? error.message : t("common.errors.generic"),
