@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
@@ -23,7 +24,7 @@ export default function DashboardPage() {
     dispatch(fetchUserExecutions({ page: 1, limit: 5 }));
   }, [dispatch]);
 
-  const statusColor = (status: string) => {
+  const statusColor = (status: string): string => {
     switch (status) {
       case "completed":
         return "bg-semantic-success/10 text-semantic-success";
@@ -113,10 +114,10 @@ export default function DashboardPage() {
           ) : (
             <div className="divide-y divide-hairline">
               {executions.map((exec) => (
-                <div
+                <Link
                   key={exec._id}
-                  className="flex cursor-pointer items-center justify-between px-6 py-4 hover:bg-canvas-soft"
-                  onClick={() => router.push(`/executions/${exec._id}`)}
+                  href={`/executions/${exec._id}`}
+                  className="flex cursor-pointer items-center justify-between px-6 py-4 hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <div>
                     <p className="text-sm font-medium text-ink">
@@ -137,7 +138,7 @@ export default function DashboardPage() {
                   >
                     {t(`common.statusLabels.${exec.status}`)}
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
@@ -25,7 +26,7 @@ export default function WorkflowsPage() {
     dispatch(fetchWorkflows());
   }, [dispatch]);
 
-  const handleCreate = async () => {
+  const handleCreate = async (): Promise<void> => {
     if (!newName.trim()) return;
     const result = await dispatch(createWorkflow({ name: newName.trim() }));
     if (createWorkflow.fulfilled.match(result)) {
@@ -95,15 +96,19 @@ export default function WorkflowsPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {workflows.map((wf) => (
-              <div
+              <article
                 key={wf._id}
-                className="cursor-pointer rounded-lg border border-hairline-strong bg-surface-card p-5 shadow-soft transition hover:border-primary/40"
-                onClick={() => router.push(`/workflows/${wf._id}`)}
+                className="relative rounded-lg border border-hairline-strong bg-surface-card p-5 shadow-soft transition hover:border-primary/40"
               >
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-display text-base text-ink">
-                      {wf.name}
+                      <Link
+                        href={`/workflows/${wf._id}`}
+                        className="cursor-pointer rounded after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-primary/40"
+                      >
+                        {wf.name}
+                      </Link>
                     </h3>
                     <p className="mt-1 text-sm text-body">
                       {t(
@@ -130,27 +135,32 @@ export default function WorkflowsPage() {
                   </div>
                 </div>
                 <div className="mt-3 flex gap-3">
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/workflows/${wf._id}`);
-                    }}
-                    className="text-xs text-link hover:underline cursor-pointer"
+                  <Link
+                    href={`/workflows/${wf._id}`}
+                    aria-label={t("workflows.list.openNamed", {
+                      name: wf.name,
+                    })}
+                    className="relative z-10 cursor-pointer rounded text-xs text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     {t("workflows.list.open")}
-                  </span>
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm(t("workflows.list.confirmDelete")))
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (confirm(t("workflows.list.confirmDelete"))) {
                         dispatch(deleteWorkflow(wf._id));
+                      }
                     }}
-                    className="text-xs text-semantic-error hover:underline cursor-pointer"
+                    aria-label={t("workflows.list.deleteNamed", {
+                      name: wf.name,
+                    })}
+                    className="relative z-10 cursor-pointer rounded text-xs text-semantic-error hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     {t("common.actions.delete")}
-                  </span>
+                  </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
