@@ -385,10 +385,14 @@ export default function ChatbotForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <label
+            htmlFor="chatbot-model"
+            className="mb-1 block text-sm font-medium text-ink"
+          >
             {t("chatbots.form.model")}
           </label>
           <select
+            id="chatbot-model"
             value={model}
             onChange={(e) => setModel(e.target.value)}
             className={inputClassName}
@@ -402,10 +406,14 @@ export default function ChatbotForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <label
+            htmlFor="chatbot-welcome-message"
+            className="mb-1 block text-sm font-medium text-ink"
+          >
             {t("chatbots.form.welcomeMessage")}
           </label>
           <input
+            id="chatbot-welcome-message"
             type="text"
             value={welcomeMessage}
             onChange={(e) => setWelcomeMessage(e.target.value)}
@@ -415,10 +423,14 @@ export default function ChatbotForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <label
+            htmlFor="chatbot-input-placeholder"
+            className="mb-1 block text-sm font-medium text-ink"
+          >
             {t("chatbots.form.inputPlaceholder")}
           </label>
           <input
+            id="chatbot-input-placeholder"
             type="text"
             value={placeholder}
             onChange={(e) => setPlaceholder(e.target.value)}
@@ -428,9 +440,9 @@ export default function ChatbotForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <p className="mb-1 block text-sm font-medium text-ink">
             {t("chatbots.form.toolsSection")}
-          </label>
+          </p>
           {toolsStatus === "loaded" ? (
             toolRows.length > 0 ? (
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -499,9 +511,9 @@ export default function ChatbotForm({
 
         {initial && (
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
+            <p className="mb-1 block text-sm font-medium text-ink">
               {t("chatbots.form.filesTitle")}
-            </label>
+            </p>
             <p className="mb-2 text-xs text-muted">
               {t("chatbots.form.filesHint")}
             </p>
@@ -544,10 +556,14 @@ export default function ChatbotForm({
         )}
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink">
+          <label
+            htmlFor="chatbot-domains"
+            className="mb-1 block text-sm font-medium text-ink"
+          >
             {t("chatbots.form.domainsTitle")}
           </label>
           <textarea
+            id="chatbot-domains"
             value={domainsText}
             onChange={(e) => setDomainsText(e.target.value)}
             placeholder={t("chatbots.form.domainsPlaceholder")}
@@ -561,10 +577,14 @@ export default function ChatbotForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
+            <label
+              htmlFor="chatbot-primary-color"
+              className="mb-1 block text-sm font-medium text-ink"
+            >
               {t("chatbots.form.primaryColor")}
             </label>
             <input
+              id="chatbot-primary-color"
               type="color"
               value={primaryColor}
               onChange={(e) => setPrimaryColor(e.target.value)}
@@ -572,10 +592,14 @@ export default function ChatbotForm({
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
+            <label
+              htmlFor="chatbot-position"
+              className="mb-1 block text-sm font-medium text-ink"
+            >
               {t("chatbots.form.position")}
             </label>
             <select
+              id="chatbot-position"
               value={position}
               onChange={(e) =>
                 setPosition(e.target.value as "bottom-left" | "bottom-right")
