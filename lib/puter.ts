@@ -69,10 +69,12 @@ export async function isPuterConnected(): Promise<boolean> {
   if (localStorage.getItem("puter-connected")) {
     return true;
   }
+  const puter = (window as PuterWindow).puter;
+  if (!puter) {
+    return false;
+  }
   try {
-    await loadPuterScript();
-    const puter = (window as PuterWindow).puter;
-    return puter ? await puter.auth.isSignedIn() : false;
+    return await puter.auth.isSignedIn();
   } catch {
     return false;
   }
