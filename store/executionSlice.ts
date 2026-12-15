@@ -189,7 +189,6 @@ const executionSlice = createSlice({
       state.executions = action.payload.executions;
       state.total = action.payload.total;
       state.page = action.payload.page;
-      state.limit = action.payload.limit;
     });
     builder.addCase(fetchUserExecutions.rejected, (state, action) => {
       state.loading = false;
