@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import MobileNav from "./MobileNav";
+import { isNavActive } from "./mobileNavItems";
 import PuterUsageBadge from "./PuterUsageBadge";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import LanguageToggle from "@/components/i18n/LanguageToggle";
@@ -22,6 +23,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((s) => s.auth);
   const { dirty } = useAppSelector((s) => s.workflow);
@@ -56,15 +58,23 @@ export default function Navbar() {
               {t("common.appName")}
             </Link>
             <div className="hidden items-center gap-6 md:flex">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-sm font-medium text-body hover:text-ink"
-                >
-                  {t(link.key)}
-                </Link>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const active = isNavActive(pathname, link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative text-sm hover:text-ink ${
+                      active
+                        ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-[0.0625rem] after:h-0.5 after:bg-primary"
+                        : "font-medium text-body"
+                    }`}
+                  >
+                    {t(link.key)}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
