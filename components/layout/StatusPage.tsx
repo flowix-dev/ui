@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactElement } from "react";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 interface StatusPageProps {
@@ -38,6 +39,9 @@ export default function StatusPage({
           <Link href="/" className="btn-secondary">
             {t("common.pages.backHome")}
           </Link>
+        </div>
+        <div className="mt-5 flex justify-center">
+          <LanguageToggle />
         </div>
       </div>
     </main>
