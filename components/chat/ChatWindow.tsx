@@ -17,6 +17,8 @@ interface ChatWindowProps {
   streamingToolCalls: ToolCall[];
   error: string | null;
   liveMessage: string;
+  sidebarOpen: boolean;
+  sidebarControlsId: string;
   disabled?: boolean;
   hideModelSelector?: boolean;
   onSend: (content: string, fileIds: string[]) => void;
@@ -36,6 +38,8 @@ export default function ChatWindow({
   streamingToolCalls,
   error,
   liveMessage,
+  sidebarOpen,
+  sidebarControlsId,
   disabled = false,
   hideModelSelector = false,
   onSend,
@@ -54,6 +58,9 @@ export default function ChatWindow({
           <button
             type="button"
             onClick={onOpenSidebar}
+            aria-label={t("chat.window.chatList")}
+            aria-expanded={sidebarOpen}
+            aria-controls={sidebarControlsId}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-body hover:bg-surface-strong hover:text-ink md:hidden cursor-pointer"
             title={t("chat.window.chatList")}
           >
@@ -65,6 +72,7 @@ export default function ChatWindow({
               strokeLinecap="round"
               strokeLinejoin="round"
               className="h-5 w-5"
+              aria-hidden="true"
             >
               <path d="M4 6h16" />
               <path d="M4 12h16" />

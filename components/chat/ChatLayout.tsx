@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useMobileChatDrawer } from "@/lib/useMobileChatDrawer";
 import {
   createChat,
   discardStreaming,
@@ -14,13 +16,20 @@ import {
 import { store } from "@/store";
 import { useChatUrl } from "@/lib/useChatUrl";
 import ChatSidebar from "./ChatSidebar";
+import MobileChatDrawer from "./MobileChatDrawer";
 import ChatWindow from "./ChatWindow";
 import { useChatStreamSender } from "./useChatStreamSender";
 import { useChatDeletion } from "./useChatDeletion";
 
 export default function ChatLayout() {
   const dispatch = useAppDispatch();
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const { t } = useI18n();
+  const {
+    open: mobileSidebarOpen,
+    openDrawer,
+    closeDrawer,
+    drawerId,
+  } = useMobileChatDrawer();
 
   const {
     chats,
@@ -57,7 +66,7 @@ export default function ChatLayout() {
     }
     dispatch(selectChat(chatId));
     dispatch(fetchChat(chatId));
-    setMobileSidebarOpen(false);
+    closeDrawer();
   };
 
   useChatUrl({
@@ -90,7 +99,7 @@ export default function ChatLayout() {
     if (createChat.fulfilled.match(result)) {
       dispatch(discardStreaming());
       dispatch(fetchChat(result.payload._id));
-      setMobileSidebarOpen(false);
+      closeDrawer();
     }
   };
 
@@ -122,19 +131,14 @@ export default function ChatLayout() {
         {sidebar}
       </aside>
 
-      {mobileSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
-          onClick={() => setMobileSidebarOpen(false)}
-        >
-          <div
-            className="absolute left-0 top-0 h-full w-72 bg-canvas shadow-xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {sidebar}
-          </div>
-        </div>
-      )}
+      <MobileChatDrawer
+        open={mobileSidebarOpen}
+        onClose={closeDrawer}
+        drawerId={drawerId}
+        label={t("chat.window.chatList")}
+      >
+        {sidebar}
+      </MobileChatDrawer>
 
       <main className="min-w-0 flex-1">
         <ChatWindow
@@ -147,10 +151,12 @@ export default function ChatLayout() {
           streamingToolCalls={streamingToolCalls}
           error={error}
           liveMessage={liveMessage}
+          sidebarOpen={mobileSidebarOpen}
+          sidebarControlsId={drawerId}
           onSend={handleSend}
           onStop={handleStop}
           onModelChange={handleModelChange}
-          onOpenSidebar={() => setMobileSidebarOpen(true)}
+          onOpenSidebar={openDrawer}
           onCreate={handleCreateChat}
         />
       </main>
