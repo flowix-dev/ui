@@ -85,7 +85,11 @@ export default function ChatLayout() {
     if (loading || generalChats.length === 0) {
       return;
     }
-    if (store.getState().chat.currentChatId) {
+    const activeChatId = store.getState().chat.currentChatId;
+    if (
+      activeChatId &&
+      generalChats.some((chat) => chat._id === activeChatId)
+    ) {
       return;
     }
     const first = generalChats[0];
