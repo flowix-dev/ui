@@ -39,9 +39,19 @@ import {
 } from "@/store/executionSlice";
 import { markWorkflowDirty, resetWorkflowDirty } from "@/store/workflowSlice";
 import { useUnsavedChangesGuard } from "@/lib/useUnsavedChangesGuard";
+import {
+  DESKTOP_MEDIA_QUERY,
+  MOBILE_MEDIA_QUERY,
+  useMediaQuery,
+} from "@/lib/useMediaQuery";
 import ExecutionSidebar from "./ExecutionSidebar";
 import WorkflowChat from "./WorkflowChat";
 import SaveStatusBar from "./SaveStatusBar";
+import EditorDrawer from "./EditorDrawer";
+import NodePalette, {
+  type PaletteDragData,
+  type PaletteNode,
+} from "./NodePalette";
 
 interface WorkflowEditorProps {
   workflowId: string;
@@ -882,6 +892,7 @@ function EditorInner({
 }: WorkflowEditorProps) {
   const router = useRouter();
   const { t, localized } = useI18n();
+  const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useReactFlow();
   const [nodeDefs, setNodeDefs] = useState<NodeDef[]>([]);
@@ -909,16 +920,13 @@ function EditorInner({
   }
   const [execSidebarOpen, setExecSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [nodeFiles, setNodeFiles] = useState<Record<string, File | null>>({});
   const [nodeSearch, setNodeSearch] = useState("");
   const [closedCategories, setClosedCategories] = useState<Set<string>>(
     () => new Set(),
   );
-  const dragDataRef = useRef<{
-    fnKey: string;
-    defName: string;
-    defId: string;
-  } | null>(null);
+  const dragDataRef = useRef<PaletteDragData | null>(null);
   const lastAllocatedIdRef = useRef(0);
   const clickAddCountRef = useRef(0);
   const [announcement, setAnnouncement] = useState("");
@@ -934,6 +942,58 @@ function EditorInner({
   }, []);
 
   useUnsavedChangesGuard(dirty, t("workflows.editor.unsavedConfirm"));
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const handleChange = (event: MediaQueryListEvent): void => {
+      if (event.matches) {
+        setPaletteOpen(false);
+      }
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, []);
+
+  const openPalette = useCallback((): void => {
+    setPaletteOpen(true);
+  }, []);
+
+  const closePalette = useCallback((): void => {
+    setPaletteOpen(false);
+  }, []);
+
+  const closeExecution = useCallback((): void => {
+    setExecSidebarOpen(false);
+  }, []);
+
+  const closeChat = useCallback((): void => {
+    setChatOpen(false);
+  }, []);
+
+  const handleOpenExecution = useCallback((): void => {
+    setExecSidebarOpen(true);
+    if (isMobile) {
+      setChatOpen(false);
+    }
+  }, [isMobile]);
+
+  const handleToggleExecution = useCallback((): void => {
+    if (execSidebarOpen) {
+      setExecSidebarOpen(false);
+      return;
+    }
+    handleOpenExecution();
+  }, [execSidebarOpen, handleOpenExecution]);
+
+  const handleToggleChat = useCallback((): void => {
+    const next = !chatOpen;
+    setChatOpen(next);
+    if (next && isMobile) {
+      setExecSidebarOpen(false);
+    }
+  }, [chatOpen, isMobile]);
 
   useEffect(() => {
     return () => {
@@ -996,6 +1056,31 @@ function EditorInner({
     },
     [t],
   );
+
+  const toggleCategory = useCallback((category: string): void => {
+    setClosedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(category)) {
+        next.delete(category);
+      } else {
+        next.add(category);
+      }
+      return next;
+    });
+  }, []);
+
+  const handlePaletteDragStart = useCallback(
+    (payload: PaletteDragData): void => {
+      dragDataRef.current = payload;
+    },
+    [],
+  );
+
+  const handlePaletteDragEnd = useCallback((): void => {
+    setTimeout(() => {
+      dragDataRef.current = null;
+    }, 100);
+  }, []);
 
   const filteredByCategory = useCallback(
     (category: string) => {
@@ -1547,6 +1632,18 @@ function EditorInner({
     [reactFlowInstance, nodeDefMap, allocateNodeId, createNode, localized],
   );
 
+  const handlePaletteAdd = useCallback(
+    (paletteNode: PaletteNode): void => {
+      const def = nodeDefMap.get(paletteNode._id);
+      if (!def) {
+        return;
+      }
+      addNodeAtCenter(def);
+      setPaletteOpen(false);
+    },
+    [nodeDefMap, addNodeAtCenter],
+  );
+
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
@@ -1717,119 +1814,59 @@ function EditorInner({
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
-      <div className="flex w-60 shrink-0 flex-col border-r border-hairline-strong bg-canvas-soft">
-        <div
-          className="min-h-0 flex-1 overflow-y-auto p-4"
-          onWheel={(e) => e.stopPropagation()}
-        >
-          <h3 className="text-display mb-3 text-xs uppercase tracking-wide text-muted">
-            {t("workflows.editor.nodes")}
-          </h3>
-          <input
-            type="search"
-            value={nodeSearch}
-            onChange={(e) => setNodeSearch(e.target.value)}
-            placeholder={t("workflows.editor.searchNodes")}
-            className="mb-3 w-full rounded-md border border-hairline-strong bg-surface-card px-2.5 py-1.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+      {!isMobile && (
+        <div className="hidden w-60 shrink-0 flex-col border-r border-hairline-strong bg-canvas-soft md:flex">
+          <NodePalette
+            search={nodeSearch}
+            onSearchChange={setNodeSearch}
+            categories={categories}
+            categoryLabel={categoryLabel}
+            filteredByCategory={filteredByCategory}
+            closedCategories={closedCategories}
+            onToggleCategory={toggleCategory}
+            onAddNode={handlePaletteAdd}
+            onDragStartNode={handlePaletteDragStart}
+            onDragEndNode={handlePaletteDragEnd}
           />
-          {categories.map((category) => {
-            const defs = filteredByCategory(category);
-            if (defs.length === 0) {
-              return null;
-            }
-            const open = !closedCategories.has(category);
-            return (
-              <div key={`${category}-${nodeSearch}`} className="mb-2">
-                <button
-                  onClick={() =>
-                    setClosedCategories((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(category)) {
-                        next.delete(category);
-                      } else {
-                        next.add(category);
-                      }
-                      return next;
-                    })
-                  }
-                  className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted transition hover:text-ink"
-                >
-                  <span>{categoryLabel(category)}</span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="rounded bg-surface-strong px-1 font-mono text-[10px]">
-                      {defs.length}
-                    </span>
-                    <span
-                      className={`transition-transform ${open ? "rotate-90" : ""}`}
-                    >
-                      ›
-                    </span>
-                  </span>
-                </button>
-                {open && (
-                  <div className="mt-1 space-y-1.5">
-                    {defs.map((def) => {
-                      const name = localized(def.title) || def.name;
-                      return (
-                        <button
-                          key={`${def._id}-${nodeSearch}`}
-                          type="button"
-                          draggable
-                          data-def-id={def._id}
-                          data-fn-key={def.fnKey}
-                          data-def-name={name}
-                          title={`${def.fnKey} ${def._id}`}
-                          aria-label={t("workflows.editor.addNode", { name })}
-                          onClick={() => addNodeAtCenter(def)}
-                          onDragStart={(e) => {
-                            const el = e.currentTarget;
-                            const id =
-                              el.getAttribute("data-def-id") ?? def._id;
-                            const fnKey =
-                              el.getAttribute("data-fn-key") ?? def.fnKey;
-                            const dragName =
-                              el.getAttribute("data-def-name") ??
-                              localized(def.title) ??
-                              def.name;
-                            const payload = JSON.stringify({
-                              defId: id,
-                              fnKey,
-                            });
-                            dragDataRef.current = {
-                              fnKey,
-                              defName: dragName,
-                              defId: id,
-                            };
-                            e.dataTransfer.setData("text/plain", id);
-                            e.dataTransfer.setData("application/json", payload);
-                            e.dataTransfer.effectAllowed = "move";
-                          }}
-                          onDragEnd={() => {
-                            setTimeout(() => {
-                              dragDataRef.current = null;
-                            }, 100);
-                          }}
-                          className="block w-full cursor-grab rounded-md border border-hairline-strong bg-surface-card p-3 text-left text-sm transition hover:border-primary/50 hover:bg-surface-strong focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:cursor-grabbing"
-                        >
-                          <span className="block font-medium text-ink">
-                            {name}
-                          </span>
-                          <span className="block text-xs text-muted">
-                            {def.fnKey}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
-      </div>
+      )}
+      {isMobile && paletteOpen && (
+        <EditorDrawer
+          side="left"
+          desktop="hidden"
+          labelledBy="node-palette-title"
+          onClose={closePalette}
+          panelClassName="w-60 max-w-[85vw] bg-canvas-soft"
+        >
+          <NodePalette
+            titleId="node-palette-title"
+            search={nodeSearch}
+            onSearchChange={setNodeSearch}
+            categories={categories}
+            categoryLabel={categoryLabel}
+            filteredByCategory={filteredByCategory}
+            closedCategories={closedCategories}
+            onToggleCategory={toggleCategory}
+            onAddNode={handlePaletteAdd}
+            onDragStartNode={handlePaletteDragStart}
+            onDragEndNode={handlePaletteDragEnd}
+            onClose={closePalette}
+            closeLabel={t("workflows.editor.closePalette")}
+          />
+        </EditorDrawer>
+      )}
 
-      <div className="flex flex-1 flex-col">
-        <div className="flex shrink-0 items-center gap-3 border-b border-hairline-strong bg-surface-card px-4 py-2">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-hairline-strong bg-surface-card px-4 py-2 md:flex-nowrap">
+          <button
+            type="button"
+            onClick={openPalette}
+            aria-haspopup="dialog"
+            aria-expanded={paletteOpen}
+            className="btn-secondary md:hidden"
+          >
+            {t("workflows.editor.palette")}
+          </button>
           <button
             onClick={handleSave}
             disabled={saving}
@@ -1860,7 +1897,7 @@ function EditorInner({
               } else {
                 onRun(undefined, savedNodes, savedEdges);
               }
-              setExecSidebarOpen(true);
+              handleOpenExecution();
             }}
             disabled={cancelling}
             className="btn-primary"
@@ -1883,7 +1920,8 @@ function EditorInner({
           )}
           {running && (
             <button
-              onClick={() => setExecSidebarOpen((v) => !v)}
+              onClick={handleToggleExecution}
+              aria-expanded={execSidebarOpen}
               className={`rounded-md border px-3 py-1.5 text-sm transition cursor-pointer ${
                 execSidebarOpen
                   ? "border-primary/50 bg-primary/10 text-primary-active"
@@ -1894,7 +1932,8 @@ function EditorInner({
             </button>
           )}
           <button
-            onClick={() => setChatOpen((v) => !v)}
+            onClick={handleToggleChat}
+            aria-expanded={chatOpen}
             className={`rounded-md border px-3 py-1.5 text-sm transition cursor-pointer ${
               chatOpen
                 ? "border-primary/50 bg-primary/10 text-primary-active"
@@ -1911,7 +1950,7 @@ function EditorInner({
               saving={saving}
               onRetry={handleSave}
             />
-            <span className="text-xs text-muted">
+            <span className="hidden text-xs text-muted md:inline">
               {t("workflows.editor.hint")}
             </span>
           </div>
@@ -1951,13 +1990,13 @@ function EditorInner({
           </div>
           <ExecutionSidebar
             open={execSidebarOpen}
-            onClose={() => setExecSidebarOpen(false)}
+            onClose={closeExecution}
             nodes={initialNodes}
           />
           <WorkflowChat
             workflowId={workflowId}
             open={chatOpen}
-            onClose={() => setChatOpen(false)}
+            onClose={closeChat}
             onWorkflowUpdated={onWorkflowUpdated}
           />
         </div>

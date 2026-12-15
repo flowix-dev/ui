@@ -15,6 +15,7 @@ import {
   subscribeExecution,
   unsubscribeExecution,
 } from "@/lib/socket";
+import EditorDrawer from "./EditorDrawer";
 
 const statusColor: Record<NodeExecutionStatus, string> = {
   pending: "bg-surface-strong text-body",
@@ -162,13 +163,25 @@ export default function ExecutionSidebar({
   if (!open) return null;
 
   return (
-    <div className="flex w-72 shrink-0 flex-col border-l border-hairline-strong bg-surface-card">
+    <EditorDrawer
+      side="right"
+      desktop="inline"
+      labelledBy="execution-sidebar-title"
+      onClose={onClose}
+      panelClassName="w-72 max-w-[85vw] shrink-0 bg-surface-card"
+    >
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
-        <h3 className="text-display text-sm text-ink">
+        <h3
+          id="execution-sidebar-title"
+          className="text-display text-sm text-ink"
+        >
           {t("workflows.execution.title")}
         </h3>
         <button
+          type="button"
           onClick={onClose}
+          aria-label={t("workflows.editor.closeExecution")}
+          title={t("workflows.editor.closeExecution")}
           className="cursor-pointer text-lg leading-none text-muted hover:text-ink"
         >
           &times;
@@ -306,6 +319,6 @@ export default function ExecutionSidebar({
           })
         )}
       </div>
-    </div>
+    </EditorDrawer>
   );
 }

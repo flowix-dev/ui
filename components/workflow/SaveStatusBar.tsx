@@ -21,7 +21,7 @@ export default function SaveStatusBar({
   const { t } = useI18n();
 
   return (
-    <div className="flex items-center gap-2 text-xs">
+    <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
       {dirty && (
         <span className="rounded-full bg-accent-warning/15 px-2 py-0.5 font-medium text-accent-warning">
           {t("workflows.editor.unsavedChanges")}
@@ -44,10 +44,12 @@ export default function SaveStatusBar({
       {status === "error" && (
         <span
           role="alert"
-          className="flex items-center gap-2 font-medium text-semantic-error"
+          className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-semantic-error"
         >
           <span>{t("workflows.editor.saveStatus.failed")}</span>
-          {error && <span className="font-normal">{error}</span>}
+          {error && (
+            <span className="min-w-0 break-words font-normal">{error}</span>
+          )}
           <button
             type="button"
             onClick={onRetry}
