@@ -109,6 +109,7 @@ export default function ChatbotChatPage() {
     currentChatId,
     chatIds: chatbotChatIds,
     enabled: entityStatus === "ready" && !loading && chatbotChats.length > 0,
+    scopeKey: chatbotId,
     onSelect: handleSelectChat,
   });
 

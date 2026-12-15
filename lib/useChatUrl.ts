@@ -6,6 +6,7 @@ interface UseChatUrlOptions {
   currentChatId: string | null;
   chatIds: string[];
   enabled: boolean;
+  scopeKey?: string;
   onSelect: (chatId: string) => void;
 }
 
@@ -35,9 +36,19 @@ export function useChatUrl({
   currentChatId,
   chatIds,
   enabled,
+  scopeKey = "",
   onSelect,
 }: UseChatUrlOptions): void {
   const restoredRef = useRef(false);
+  const scopeRef = useRef(scopeKey);
+
+  useEffect(() => {
+    if (scopeRef.current === scopeKey) {
+      return;
+    }
+    scopeRef.current = scopeKey;
+    restoredRef.current = false;
+  }, [scopeKey]);
 
   useEffect(() => {
     if (!enabled || restoredRef.current) {

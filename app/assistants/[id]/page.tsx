@@ -109,6 +109,7 @@ export default function AssistantChatPage() {
     currentChatId,
     chatIds: assistantChatIds,
     enabled: entityStatus === "ready" && !loading && assistantChats.length > 0,
+    scopeKey: assistantId,
     onSelect: handleSelectChat,
   });
 
