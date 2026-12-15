@@ -1,6 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { WorkflowExecution, NodeExecutionStatus } from "@/lib/types";
 import { workflowApi } from "@/lib/api";
+import { getApiErrorStatus, getApiServerMessage } from "@/lib/apiError";
+
+export interface FetchExecutionRejected {
+  message: string;
+  status: number | null;
+}
 
 interface ExecutionState {
   currentExecution: WorkflowExecution | null;
@@ -12,6 +18,7 @@ interface ExecutionState {
   limit: number;
   loading: boolean;
   error: string | null;
+  errorStatus: number | null;
 }
 
 const initialState: ExecutionState = {
@@ -24,6 +31,7 @@ const initialState: ExecutionState = {
   limit: 20,
   loading: false,
   error: null,
+  errorStatus: null,
 };
 
 export const runWorkflow = createAsyncThunk(
@@ -39,13 +47,21 @@ export const runWorkflow = createAsyncThunk(
   },
 );
 
-export const fetchExecution = createAsyncThunk(
-  "execution/fetch",
-  async (executionId: string) => {
+export const fetchExecution = createAsyncThunk<
+  WorkflowExecution,
+  string,
+  { rejectValue: FetchExecutionRejected }
+>("execution/fetch", async (executionId, { rejectWithValue }) => {
+  try {
     const { data } = await workflowApi.getExecution(executionId);
-    return data.execution;
-  },
-);
+    return data.execution as WorkflowExecution;
+  } catch (error) {
+    return rejectWithValue({
+      message: getApiServerMessage(error) ?? "",
+      status: getApiErrorStatus(error),
+    });
+  }
+});
 
 export const fetchWorkflowExecutions = createAsyncThunk(
   "execution/fetchWorkflowExecutions",
@@ -127,9 +143,12 @@ const executionSlice = createSlice({
     builder.addCase(fetchExecution.pending, (state) => {
       state.loading = true;
       state.error = null;
+      state.errorStatus = null;
     });
     builder.addCase(fetchExecution.fulfilled, (state, action) => {
       state.loading = false;
+      state.error = null;
+      state.errorStatus = null;
       state.currentExecution = action.payload;
       for (const ne of action.payload.nodeExecutions || []) {
         state.nodeStatuses[ne.nodeId] = ne.status;
@@ -139,8 +158,10 @@ const executionSlice = createSlice({
         action.payload.status === "pending";
     });
     builder.addCase(fetchExecution.rejected, (state, action) => {
+      const message = action.payload?.message ?? "";
       state.loading = false;
-      state.error = action.error.message || "Failed to fetch execution";
+      state.error = message.length > 0 ? message : null;
+      state.errorStatus = action.payload?.status ?? null;
     });
 
     builder.addCase(fetchWorkflowExecutions.pending, (state) => {

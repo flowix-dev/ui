@@ -21,7 +21,8 @@
     "detail": {
       "loading": "Cargando…",
       "notFound": "Ejecución no encontrada",
-      "back": "← Volver",
+      "loadError": "No se pudo cargar la ejecución.",
+      "back": "← Ejecuciones",
       "titleFallback": "Ejecución",
       "started": "Inicio",
       "duration": "Duración",
