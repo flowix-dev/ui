@@ -22,7 +22,7 @@ interface WorkflowState {
   activeWorkflowId: string | null;
   loading: boolean;
   creating: boolean;
-  createError: string | null;
+  createError: boolean;
   saving: boolean;
   error: string | null;
   errorStatus: number | null;
@@ -46,7 +46,7 @@ const initialState: WorkflowState = {
   activeWorkflowId: null,
   loading: false,
   creating: false,
-  createError: null,
+  createError: false,
   saving: false,
   error: null,
   errorStatus: null,
@@ -182,7 +182,7 @@ const workflowSlice = createSlice({
       state.dirty = false;
     },
     clearCreateError(state) {
-      state.createError = null;
+      state.createError = false;
     },
   },
   extraReducers: (builder) => {
@@ -238,17 +238,17 @@ const workflowSlice = createSlice({
       })
       .addCase(createWorkflow.pending, (s) => {
         s.creating = true;
-        s.createError = null;
+        s.createError = false;
       })
       .addCase(createWorkflow.fulfilled, (s, a) => {
         s.creating = false;
-        s.createError = null;
+        s.createError = false;
         s.workflows.unshift(a.payload);
         s.currentWorkflow = a.payload;
       })
-      .addCase(createWorkflow.rejected, (s, a) => {
+      .addCase(createWorkflow.rejected, (s) => {
         s.creating = false;
-        s.createError = a.error.message || "Failed to create workflow";
+        s.createError = true;
       })
       .addCase(saveWorkflow.pending, (s) => {
         s.saving = true;
