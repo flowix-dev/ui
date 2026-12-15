@@ -29,7 +29,7 @@ export default function StatusPage({
         <p className="mt-2 text-sm leading-relaxed text-body">{body}</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           {onRetry && (
-            <button type="button" onClick={onRetry} className="btn-primary">
+            <button type="button" onClick={onRetry} className="btn-secondary">
               {t("common.retry")}
             </button>
           )}
