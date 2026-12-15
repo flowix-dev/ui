@@ -15,10 +15,10 @@ interface ExecutionState {
   executions: WorkflowExecution[];
   total: number;
   page: number;
-  limit: number;
   loading: boolean;
   error: string | null;
   errorStatus: number | null;
+  failed: boolean;
 }
 
 const initialState: ExecutionState = {
@@ -28,10 +28,10 @@ const initialState: ExecutionState = {
   executions: [],
   total: 0,
   page: 1,
-  limit: 20,
   loading: false,
   error: null,
   errorStatus: null,
+  failed: false,
 };
 
 export const runWorkflow = createAsyncThunk(
@@ -144,11 +144,16 @@ const executionSlice = createSlice({
       state.loading = true;
       state.error = null;
       state.errorStatus = null;
+      state.failed = false;
+      state.currentExecution = null;
+      state.nodeStatuses = {};
+      state.running = false;
     });
     builder.addCase(fetchExecution.fulfilled, (state, action) => {
       state.loading = false;
       state.error = null;
       state.errorStatus = null;
+      state.failed = false;
       state.currentExecution = action.payload;
       for (const ne of action.payload.nodeExecutions || []) {
         state.nodeStatuses[ne.nodeId] = ne.status;
@@ -160,8 +165,12 @@ const executionSlice = createSlice({
     builder.addCase(fetchExecution.rejected, (state, action) => {
       const message = action.payload?.message ?? "";
       state.loading = false;
+      state.failed = true;
       state.error = message.length > 0 ? message : null;
       state.errorStatus = action.payload?.status ?? null;
+      state.currentExecution = null;
+      state.nodeStatuses = {};
+      state.running = false;
     });
 
     builder.addCase(fetchWorkflowExecutions.pending, (state) => {
@@ -173,7 +182,6 @@ const executionSlice = createSlice({
       state.executions = action.payload.executions;
       state.total = action.payload.total;
       state.page = action.payload.page;
-      state.limit = action.payload.limit;
     });
     builder.addCase(fetchWorkflowExecutions.rejected, (state, action) => {
       state.loading = false;

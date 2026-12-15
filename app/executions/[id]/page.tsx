@@ -14,13 +14,14 @@ export default function ExecutionDetailPage() {
   const params = useParams();
   const dispatch = useAppDispatch();
   const { t, language } = useI18n();
-  const {
-    currentExecution: exec,
-    loading,
-    error,
-    errorStatus,
-  } = useAppSelector((s) => s.execution);
+  const { currentExecution, loading, error, errorStatus, failed } =
+    useAppSelector((s) => s.execution);
   const executionId = typeof params.id === "string" ? params.id : "";
+  const exec =
+    currentExecution !== null && currentExecution._id === executionId
+      ? currentExecution
+      : null;
+  const hasFailed = failed || error !== null || errorStatus !== null;
 
   useEffect(() => {
     if (executionId) {
@@ -47,12 +48,13 @@ export default function ExecutionDetailPage() {
     }
   };
 
-  if (loading || !exec) {
-    const panelStatus: "loading" | "notFound" | "error" = loading
-      ? "loading"
-      : errorStatus === 404 || !executionId
+  if (loading || hasFailed || !exec) {
+    const panelStatus: "loading" | "notFound" | "error" =
+      !executionId || errorStatus === 404
         ? "notFound"
-        : "error";
+        : hasFailed
+          ? "error"
+          : "loading";
     return (
       <AuthGuard>
         <Navbar />
