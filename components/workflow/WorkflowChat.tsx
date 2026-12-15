@@ -50,8 +50,13 @@ export default function WorkflowChat({
     text: liveMessage,
     announce: announceLive,
     pushStreamingText,
-    clearPending,
+    reset: resetLive,
   } = useChatLiveRegion();
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -71,12 +76,27 @@ export default function WorkflowChat({
       .then(({ data }) => {
         if (!cancelled) {
           setError(null);
-          setMessages(data.messages ?? []);
+          setMessages((prev) => {
+            const serverMessages = (data.messages ?? []) as Message[];
+            const localOnly = prev.filter((message) => {
+              if (message._id.startsWith("temp-")) {
+                return !serverMessages.some(
+                  (serverMessage) =>
+                    serverMessage.role === "user" &&
+                    serverMessage.content === message.content,
+                );
+              }
+              return message._id.startsWith("stopped-");
+            });
+            return [...serverMessages, ...localOnly];
+          });
         }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(getApiServerMessage(err) ?? t("workflows.chat.error"));
+          setError(
+            getApiServerMessage(err) ?? tRef.current("workflows.chat.error"),
+          );
         }
       });
     const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
@@ -84,7 +104,7 @@ export default function WorkflowChat({
       cancelled = true;
       clearTimeout(focusTimer);
     };
-  }, [open, workflowId, t]);
+  }, [open, workflowId]);
 
   const handleSend = useCallback(() => {
     const text = input.trim();
@@ -185,7 +205,7 @@ export default function WorkflowChat({
       },
       (streamError: Error) => {
         cancelRef.current = null;
-        clearPending();
+        resetLive();
         setStreamingText("");
         setStreamingToolCalls([]);
         setSending(false);
@@ -194,11 +214,11 @@ export default function WorkflowChat({
     );
   }, [
     announceLive,
-    clearPending,
     input,
     onWorkflowSwitched,
     onWorkflowUpdated,
     pushStreamingText,
+    resetLive,
     sending,
     t,
     workflowId,
@@ -238,6 +258,21 @@ export default function WorkflowChat({
     },
     [handleSend],
   );
+
+  const stopRef = useRef(handleStop);
+
+  useEffect(() => {
+    stopRef.current = handleStop;
+  }, [handleStop]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    return () => {
+      stopRef.current();
+    };
+  }, [open]);
 
   if (!open) return null;
 

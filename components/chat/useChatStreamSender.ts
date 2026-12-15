@@ -29,34 +29,49 @@ interface ChatStreamSender {
   handleStop: () => void;
 }
 
+interface ActiveSend {
+  controller: AbortController;
+  chatId: string;
+  stopped: boolean;
+  finished: boolean;
+}
+
 export function useChatStreamSender({
   chatId,
   appendOptimisticUserMessage = false,
 }: UseChatStreamSenderOptions): ChatStreamSender {
   const dispatch = useAppDispatch();
   const { t } = useI18n();
-  const controllerRef = useRef<AbortController | null>(null);
+  const activeSendRef = useRef<ActiveSend | null>(null);
+  const chatIdRef = useRef<string | null>(chatId);
   const {
     text: liveMessage,
     announce: announceLive,
     pushStreamingText,
     clearPending,
+    reset: resetLive,
   } = useChatLiveRegion();
 
   useEffect(() => {
+    chatIdRef.current = chatId;
     return () => {
-      controllerRef.current?.abort();
-      controllerRef.current = null;
+      const send = activeSendRef.current;
+      activeSendRef.current = null;
+      if (send) {
+        send.controller.abort();
+      }
+      resetLive();
     };
-  }, []);
+  }, [chatId, resetLive]);
 
   const handleStop = useCallback((): void => {
-    const controller = controllerRef.current;
-    if (!controller) {
+    const send = activeSendRef.current;
+    if (!send || send.finished) {
       return;
     }
-    controllerRef.current = null;
-    controller.abort();
+    send.stopped = true;
+    activeSendRef.current = null;
+    send.controller.abort();
     announceLive(t("chat.live.stopped"));
   }, [announceLive, t]);
 
@@ -65,9 +80,20 @@ export function useChatStreamSender({
       if (!chatId) {
         return;
       }
-      controllerRef.current?.abort();
-      const controller = new AbortController();
-      controllerRef.current = controller;
+      const previous = activeSendRef.current;
+      if (previous) {
+        activeSendRef.current = null;
+        previous.controller.abort();
+      }
+      const send: ActiveSend = {
+        controller: new AbortController(),
+        chatId,
+        stopped: false,
+        finished: false,
+      };
+      activeSendRef.current = send;
+      const isCurrentSend = (): boolean =>
+        activeSendRef.current === send && chatIdRef.current === send.chatId;
       dispatch(clearError());
       if (appendOptimisticUserMessage) {
         const now = new Date().toISOString();
@@ -93,34 +119,64 @@ export function useChatStreamSender({
           content,
           fileIds,
           {
-            onUserMessage: (message) => dispatch(streamUserMessage(message)),
+            onUserMessage: (message) => {
+              if (!isCurrentSend()) {
+                return;
+              }
+              dispatch(streamUserMessage(message));
+            },
             onDelta: (text) => {
+              if (!isCurrentSend()) {
+                return;
+              }
               dispatch(streamDelta(text));
               accumulated += text;
               pushStreamingText(accumulated);
             },
-            onToolStart: (toolCall) => dispatch(streamToolStart(toolCall)),
-            onToolEnd: (toolCall) => dispatch(streamToolEnd(toolCall)),
-            onComplete: (message) => {
-              if (controllerRef.current === controller) {
-                controllerRef.current = null;
+            onToolStart: (toolCall) => {
+              if (!isCurrentSend()) {
+                return;
               }
+              dispatch(streamToolStart(toolCall));
+            },
+            onToolEnd: (toolCall) => {
+              if (!isCurrentSend()) {
+                return;
+              }
+              dispatch(streamToolEnd(toolCall));
+            },
+            onComplete: (message) => {
+              if (!isCurrentSend()) {
+                return;
+              }
+              send.finished = true;
               dispatch(streamComplete(message));
               announceLive(t("chat.live.complete"));
             },
             onError: (message) => {
-              clearPending();
+              if (!isCurrentSend()) {
+                return;
+              }
+              send.finished = true;
+              resetLive();
               dispatch(streamError(message));
             },
           },
-          controller.signal,
+          send.controller.signal,
         );
       } finally {
-        if (controllerRef.current === controller) {
-          controllerRef.current = null;
+        const wasActive = activeSendRef.current === send;
+        if (wasActive) {
+          activeSendRef.current = null;
         }
-        clearPending();
-        dispatch(finishStreaming());
+        const isCurrentChat = chatIdRef.current === send.chatId;
+        const shouldFinish =
+          isCurrentChat &&
+          (wasActive || (send.stopped && activeSendRef.current === null));
+        if (shouldFinish) {
+          clearPending();
+          dispatch(finishStreaming());
+        }
       }
     },
     [
@@ -130,6 +186,7 @@ export function useChatStreamSender({
       clearPending,
       dispatch,
       pushStreamingText,
+      resetLive,
       t,
     ],
   );

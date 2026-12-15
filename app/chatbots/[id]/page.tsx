@@ -67,7 +67,7 @@ export default function ChatbotChatPage() {
 
   useEffect(() => {
     dispatch(clearCurrentChat());
-  }, [dispatch]);
+  }, [chatbotId, dispatch]);
 
   useEffect(() => {
     dispatch(fetchChats());

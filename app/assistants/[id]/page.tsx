@@ -67,7 +67,7 @@ export default function AssistantChatPage() {
 
   useEffect(() => {
     dispatch(clearCurrentChat());
-  }, [dispatch]);
+  }, [assistantId, dispatch]);
 
   useEffect(() => {
     dispatch(fetchChats());

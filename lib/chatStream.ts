@@ -132,7 +132,14 @@ export async function streamChatMessage(
     const body = (await response.json().catch(() => null)) as {
       message?: string;
     } | null;
+    if (signal?.aborted) {
+      return;
+    }
     handlers.onError?.(body?.message ?? "Failed to send message");
+    return;
+  }
+
+  if (signal?.aborted) {
     return;
   }
 

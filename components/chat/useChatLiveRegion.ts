@@ -9,6 +9,7 @@ export interface ChatLiveRegionController {
   announce: (message: string) => void;
   pushStreamingText: (value: string) => void;
   clearPending: () => void;
+  reset: () => void;
 }
 
 export function useChatLiveRegion(): ChatLiveRegionController {
@@ -36,6 +37,11 @@ export function useChatLiveRegion(): ChatLiveRegionController {
     [clearPending],
   );
 
+  const reset = useCallback((): void => {
+    clearPending();
+    setText("");
+  }, [clearPending]);
+
   const pushStreamingText = useCallback((value: string): void => {
     if (!value) {
       return;
@@ -61,5 +67,5 @@ export function useChatLiveRegion(): ChatLiveRegionController {
     };
   }, [clearTimer]);
 
-  return { text, announce, pushStreamingText, clearPending };
+  return { text, announce, pushStreamingText, clearPending, reset };
 }

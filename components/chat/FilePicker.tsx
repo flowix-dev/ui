@@ -168,7 +168,8 @@ export default function FilePicker({
                 <button
                   type="button"
                   onClick={() => removeFile(file._id)}
-                  className="ml-0.5 text-muted hover:text-ink cursor-pointer"
+                  disabled={uploading}
+                  className="ml-0.5 text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                   title={t("common.actions.remove")}
                 >
                   ×
