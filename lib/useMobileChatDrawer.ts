@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { DESKTOP_MEDIA_QUERY } from "./useMediaQuery";
 
 export interface MobileChatDrawerState {
   open: boolean;
@@ -52,7 +53,7 @@ export function useMobileChatDrawer(): MobileChatDrawerState {
   }, [open]);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
     const handleChange = (event: MediaQueryListEvent): void => {
       if (event.matches) {
         setOpen(false);
