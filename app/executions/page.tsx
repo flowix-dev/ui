@@ -9,20 +9,27 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchUserExecutions } from "@/store/executionSlice";
 
+const EXECUTIONS_PAGE_SIZE = 20;
+
 export default function ExecutionsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { t, language } = useI18n();
-  const { executions, total, loading, error, limit } = useAppSelector(
+  const { executions, total, loading, error } = useAppSelector(
     (s) => s.execution,
   );
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    dispatch(fetchUserExecutions({ page: currentPage, limit }));
-  }, [dispatch, currentPage, limit]);
+    dispatch(
+      fetchUserExecutions({
+        page: currentPage,
+        limit: EXECUTIONS_PAGE_SIZE,
+      }),
+    );
+  }, [dispatch, currentPage]);
 
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.ceil(total / EXECUTIONS_PAGE_SIZE);
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -57,7 +64,12 @@ export default function ExecutionsPage() {
         ) : error ? (
           <ListErrorState
             onRetry={() =>
-              dispatch(fetchUserExecutions({ page: currentPage, limit }))
+              dispatch(
+                fetchUserExecutions({
+                  page: currentPage,
+                  limit: EXECUTIONS_PAGE_SIZE,
+                }),
+              )
             }
           />
         ) : executions.length === 0 ? (

@@ -1,29 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import EntityStatePanel from "@/components/layout/EntityStatePanel";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { fetchExecution } from "@/store/executionSlice";
 
 export default function ExecutionDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const dispatch = useAppDispatch();
   const { t, language } = useI18n();
-  const {
-    currentExecution: exec,
-    loading,
-    error,
-  } = useAppSelector((s) => s.execution);
+  const { currentExecution, loading, error, errorStatus, failedExecutionId } =
+    useAppSelector((s) => s.execution);
+  const executionId = typeof params.id === "string" ? params.id : "";
+  const exec =
+    currentExecution !== null && currentExecution._id === executionId
+      ? currentExecution
+      : null;
+  const hasFailed = failedExecutionId === executionId;
 
   useEffect(() => {
-    if (params.id) {
-      dispatch(fetchExecution(params.id as string));
+    if (executionId) {
+      dispatch(fetchExecution(executionId));
     }
-  }, [dispatch, params.id]);
+  }, [dispatch, executionId]);
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -44,24 +48,31 @@ export default function ExecutionDetailPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <AuthGuard>
-        <Navbar />
-        <main className="mx-auto max-w-7xl px-4 py-8 text-center text-muted">
-          {t("executions.detail.loading")}
-        </main>
-      </AuthGuard>
-    );
-  }
-
-  if (error || !exec) {
+  if (loading || hasFailed || !exec) {
+    const panelStatus: "loading" | "notFound" | "error" =
+      !executionId || (hasFailed && errorStatus === 404)
+        ? "notFound"
+        : hasFailed
+          ? "error"
+          : "loading";
     return (
       <AuthGuard>
         <Navbar />
         <main className="mx-auto max-w-7xl px-4 py-8">
-          <div className="rounded-lg border border-semantic-error/40 bg-semantic-error/10 p-6 text-semantic-error">
-            {error || t("executions.detail.notFound")}
+          <div className="flex min-h-[60vh]">
+            <EntityStatePanel
+              status={panelStatus}
+              notFoundMessage={t("executions.detail.notFound")}
+              loadErrorMessage={t("executions.detail.loadError")}
+              serverMessage={hasFailed ? error : null}
+              backLabel={t("executions.detail.back")}
+              backHref="/executions"
+              onRetry={() => {
+                if (executionId) {
+                  dispatch(fetchExecution(executionId));
+                }
+              }}
+            />
           </div>
         </main>
       </AuthGuard>
@@ -72,12 +83,12 @@ export default function ExecutionDetailPage() {
     <AuthGuard>
       <Navbar />
       <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-8">
-        <button
-          onClick={() => router.back()}
-          className="mb-4 inline-block cursor-pointer text-sm text-link hover:underline"
+        <Link
+          href="/executions"
+          className="mb-4 inline-block text-sm text-link hover:underline"
         >
           {t("executions.detail.back")}
-        </button>
+        </Link>
 
         <div className="mb-6 rounded-lg border border-hairline-strong bg-surface-card p-6 shadow-soft">
           <div className="mb-4 flex items-center justify-between">

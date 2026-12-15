@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import EntityStatePanel from "@/components/layout/EntityStatePanel";
 import ChatSidebar from "@/components/chat/ChatSidebar";
+import MobileChatDrawer from "@/components/chat/MobileChatDrawer";
 import ChatWindow from "@/components/chat/ChatWindow";
 import { useChatStreamSender } from "@/components/chat/useChatStreamSender";
 import { useChatDeletion } from "@/components/chat/useChatDeletion";
@@ -14,6 +15,9 @@ import { Chatbot } from "@/lib/types";
 import { useEntityLoader } from "@/lib/useEntityLoader";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useChatUrl } from "@/lib/useChatUrl";
+import { useMobileChatDrawer } from "@/lib/useMobileChatDrawer";
+import { store } from "@/store";
 import {
   clearCurrentChat,
   createChat,
@@ -31,7 +35,12 @@ export default function ChatbotChatPage() {
   const { t } = useI18n();
   const chatbotId = params.id as string;
 
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const {
+    open: mobileSidebarOpen,
+    openDrawer,
+    closeDrawer,
+    drawerId,
+  } = useMobileChatDrawer();
 
   const loadChatbot = useCallback(
     (id: string) =>
@@ -79,21 +88,10 @@ export default function ChatbotChatPage() {
     () => chats.filter((chat) => chat.chatbotId === chatbotId),
     [chats, chatbotId],
   );
-
-  useEffect(() => {
-    if (entityStatus !== "ready" || chatbotChats.length === 0) {
-      return;
-    }
-    if (
-      currentChatId &&
-      chatbotChats.some((chat) => chat._id === currentChatId)
-    ) {
-      return;
-    }
-    const first = chatbotChats[0];
-    dispatch(selectChat(first._id));
-    dispatch(fetchChat(first._id));
-  }, [chatbotChats, currentChatId, dispatch, entityStatus]);
+  const chatbotChatIds = useMemo(
+    () => chatbotChats.map((chat) => chat._id),
+    [chatbotChats],
+  );
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
@@ -102,10 +100,34 @@ export default function ChatbotChatPage() {
       }
       dispatch(selectChat(chatId));
       dispatch(fetchChat(chatId));
-      setMobileSidebarOpen(false);
+      closeDrawer();
     },
-    [currentChatId, dispatch],
+    [closeDrawer, currentChatId, dispatch],
   );
+
+  useChatUrl({
+    currentChatId,
+    chatIds: chatbotChatIds,
+    enabled: entityStatus === "ready" && !loading && chatbotChats.length > 0,
+    scopeKey: chatbotId,
+    onSelect: handleSelectChat,
+  });
+
+  useEffect(() => {
+    if (entityStatus !== "ready" || chatbotChats.length === 0) {
+      return;
+    }
+    const activeChatId = store.getState().chat.currentChatId;
+    if (
+      activeChatId &&
+      chatbotChats.some((chat) => chat._id === activeChatId)
+    ) {
+      return;
+    }
+    const first = chatbotChats[0];
+    dispatch(selectChat(first._id));
+    dispatch(fetchChat(first._id));
+  }, [chatbotChats, dispatch, entityStatus]);
 
   const handleCreateChat = useCallback(async () => {
     if (entityStatus !== "ready") {
@@ -115,9 +137,9 @@ export default function ChatbotChatPage() {
     if (createChat.fulfilled.match(result)) {
       dispatch(discardStreaming());
       dispatch(fetchChat(result.payload._id));
-      setMobileSidebarOpen(false);
+      closeDrawer();
     }
-  }, [chatbotId, dispatch, entityStatus]);
+  }, [chatbotId, closeDrawer, dispatch, entityStatus]);
 
   const handleDeleteChat = useChatDeletion();
 
@@ -161,7 +183,9 @@ export default function ChatbotChatPage() {
           </h1>
           {entityStatus === "ready" && (
             <button
-              onClick={() => setMobileSidebarOpen((v) => !v)}
+              onClick={openDrawer}
+              aria-expanded={mobileSidebarOpen}
+              aria-controls={drawerId}
               className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-body hover:bg-surface-strong md:hidden"
               title={t("chatbots.detail.chatsList")}
               aria-label={t("chatbots.detail.chatsList")}
@@ -173,6 +197,7 @@ export default function ChatbotChatPage() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 className="h-5 w-5"
+                aria-hidden="true"
               >
                 <path d="M4 6h16" />
                 <path d="M4 12h16" />
@@ -188,19 +213,14 @@ export default function ChatbotChatPage() {
               {sidebar}
             </aside>
 
-            {mobileSidebarOpen && (
-              <div
-                className="fixed inset-0 z-40 bg-black/40 md:hidden"
-                onClick={() => setMobileSidebarOpen(false)}
-              >
-                <div
-                  className="absolute left-0 top-0 h-full w-72 bg-canvas shadow-xl"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  {sidebar}
-                </div>
-              </div>
-            )}
+            <MobileChatDrawer
+              open={mobileSidebarOpen}
+              onClose={closeDrawer}
+              drawerId={drawerId}
+              label={t("chatbots.detail.chatsList")}
+            >
+              {sidebar}
+            </MobileChatDrawer>
 
             <main className="min-w-0 flex-1">
               <ChatWindow
@@ -213,12 +233,14 @@ export default function ChatbotChatPage() {
                 streamingToolCalls={streamingToolCalls}
                 error={error}
                 liveMessage={liveMessage}
+                sidebarOpen={mobileSidebarOpen}
+                sidebarControlsId={drawerId}
                 disabled={entityStatus !== "ready"}
                 hideModelSelector
                 onSend={handleSend}
                 onStop={handleStop}
                 onModelChange={() => {}}
-                onOpenSidebar={() => setMobileSidebarOpen(true)}
+                onOpenSidebar={openDrawer}
                 onCreate={handleCreateChat}
               />
             </main>

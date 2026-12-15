@@ -3,6 +3,18 @@
     "appName": "Flowix",
     "loadError": "Could not load data. Please try again.",
     "retry": "Retry",
+    "pages": {
+      "notFound": {
+        "title": "Page not found",
+        "body": "The page you are looking for doesn't exist or was moved."
+      },
+      "error": {
+        "title": "Something went wrong",
+        "body": "We couldn't load this page. Try again or go back to your dashboard."
+      },
+      "backToDashboard": "Back to dashboard",
+      "backHome": "Go to home"
+    },
     "meta": {
       "title": "Flowix — Automation, assistants and AI chat",
       "description": "Build automation workflows, assistants and chatbots, and chat with the most advanced models from a single platform."

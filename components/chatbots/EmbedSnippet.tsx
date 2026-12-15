@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import type { ReactElement } from "react";
 import { Chatbot } from "@/lib/types";
 import { chatbotsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -9,18 +10,59 @@ import { useConfirm } from "@/components/feedback/ConfirmProvider";
 
 interface EmbedSnippetProps {
   chatbot: Chatbot;
+  onTokenUpdated: (publicToken: string) => void;
 }
 
-export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
+interface RegeneratedToken {
+  chatbotId: string;
+  sourceToken: string;
+  token: string;
+}
+
+const CONFIGURED_API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "") ?? "";
+
+const subscribeToOrigin = (): (() => void) => () => undefined;
+
+function getOriginApiBase(): string {
+  return `${window.location.origin}/api`;
+}
+
+function getServerApiBase(): null {
+  return null;
+}
+
+export default function EmbedSnippet({
+  chatbot,
+  onTokenUpdated,
+}: EmbedSnippetProps): ReactElement {
   const { t } = useI18n();
   const toast = useToast();
   const confirm = useConfirm();
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
+  const [regenerated, setRegenerated] = useState<RegeneratedToken | null>(null);
+  const originApiBase = useSyncExternalStore<string | null>(
+    subscribeToOrigin,
+    getOriginApiBase,
+    getServerApiBase,
+  );
 
-  const snippet = `<script src="${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api"}/chatbots/${chatbot._id}/embed.js" data-token="${chatbot.publicToken}" data-chatbot="${chatbot._id}" async></script>`;
+  const publicToken =
+    regenerated &&
+    regenerated.chatbotId === chatbot._id &&
+    regenerated.sourceToken === chatbot.publicToken
+      ? regenerated.token
+      : chatbot.publicToken;
+  const apiBase = CONFIGURED_API_BASE || originApiBase;
+  const snippet = apiBase
+    ? `<script src="${apiBase}/chatbots/${chatbot._id}/embed.js" data-token="${publicToken}" data-chatbot="${chatbot._id}" async></script>`
+    : null;
 
   const copy = async () => {
+    if (!snippet) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(snippet);
       setCopied(true);
@@ -42,7 +84,13 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
     }
     setRegenerating(true);
     try {
-      await chatbotsApi.regenerateToken(chatbot._id);
+      const { data } = await chatbotsApi.regenerateToken(chatbot._id);
+      setRegenerated({
+        chatbotId: chatbot._id,
+        sourceToken: chatbot.publicToken,
+        token: data.publicToken,
+      });
+      onTokenUpdated(data.publicToken);
       toast.success(t("chatbots.embed.regenerated"));
     } catch {
       toast.error(t("chatbots.embed.regenerateError"));
@@ -57,14 +105,20 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
         <h3 className="text-display text-sm font-semibold text-ink">
           {t("chatbots.embed.title")}
         </h3>
-        <button onClick={copy} className="btn-secondary">
+        <button
+          onClick={copy}
+          disabled={!snippet}
+          className="btn-secondary disabled:opacity-50"
+        >
           {copied ? t("common.actions.copied") : t("common.actions.copy")}
         </button>
       </div>
 
-      <pre className="max-h-40 overflow-y-auto rounded-md bg-surface-dark p-3 text-xs text-on-dark">
-        <code>{snippet}</code>
-      </pre>
+      {snippet && (
+        <pre className="max-h-40 overflow-y-auto rounded-md bg-surface-dark p-3 text-xs text-on-dark">
+          <code>{snippet}</code>
+        </pre>
+      )}
 
       <p className="mt-3 text-xs text-muted">
         {t("chatbots.embed.instructionsBefore")}{" "}
@@ -76,7 +130,7 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
         <span className="text-xs text-muted">
           {t("chatbots.embed.publicToken")}{" "}
           <code className="rounded bg-surface-strong px-1 font-mono">
-            {chatbot.publicToken.slice(0, 12)}…
+            {publicToken.slice(0, 12)}…
           </code>
         </span>
         <button

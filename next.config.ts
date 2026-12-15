@@ -1,5 +1,23 @@
 import type { NextConfig } from "next";
 
+const DEV_API_URL = "http://localhost:8000/api";
+
+function resolveApiUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(
+    /\/+$/,
+    "",
+  );
+  if (configured) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("NEXT_PUBLIC_API_URL is required for production builds");
+  }
+  return DEV_API_URL;
+}
+
+const apiUrl = resolveApiUrl();
+
 const securityHeaders = [
   {
     key: "X-Frame-Options",
@@ -28,8 +46,6 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   skipTrailingSlashRedirect: true,
   async rewrites() {
-    const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
     return [
       {
         source: "/api/:path*",

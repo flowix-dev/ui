@@ -21,6 +21,8 @@ interface WorkflowState {
   currentWorkflow: Workflow | null;
   activeWorkflowId: string | null;
   loading: boolean;
+  creating: boolean;
+  createError: boolean;
   saving: boolean;
   error: string | null;
   errorStatus: number | null;
@@ -43,6 +45,8 @@ const initialState: WorkflowState = {
   currentWorkflow: null,
   activeWorkflowId: null,
   loading: false,
+  creating: false,
+  createError: false,
   saving: false,
   error: null,
   errorStatus: null,
@@ -177,6 +181,9 @@ const workflowSlice = createSlice({
     resetWorkflowDirty(state) {
       state.dirty = false;
     },
+    clearCreateError(state) {
+      state.createError = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -230,16 +237,18 @@ const workflowSlice = createSlice({
         s.loadErrorStatus = status;
       })
       .addCase(createWorkflow.pending, (s) => {
-        s.loading = true;
+        s.creating = true;
+        s.createError = false;
       })
       .addCase(createWorkflow.fulfilled, (s, a) => {
-        s.loading = false;
+        s.creating = false;
+        s.createError = false;
         s.workflows.unshift(a.payload);
         s.currentWorkflow = a.payload;
       })
-      .addCase(createWorkflow.rejected, (s, a) => {
-        s.loading = false;
-        s.error = a.error.message || "Failed to create workflow";
+      .addCase(createWorkflow.rejected, (s) => {
+        s.creating = false;
+        s.createError = true;
       })
       .addCase(saveWorkflow.pending, (s) => {
         s.saving = true;
@@ -283,5 +292,6 @@ export const {
   updateWorkflowEdges,
   markWorkflowDirty,
   resetWorkflowDirty,
+  clearCreateError,
 } = workflowSlice.actions;
 export default workflowSlice.reducer;

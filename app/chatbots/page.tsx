@@ -45,6 +45,22 @@ export default function ChatbotsPage() {
     void load();
   }, [load]);
 
+  const patchPublicToken = useCallback(
+    (chatbotId: string, publicToken: string): void => {
+      setChatbots((current) =>
+        current.map((chatbot) =>
+          chatbot._id === chatbotId ? { ...chatbot, publicToken } : chatbot,
+        ),
+      );
+      setViewingSnippet((current) =>
+        current && current._id === chatbotId
+          ? { ...current, publicToken }
+          : current,
+      );
+    },
+    [],
+  );
+
   useEffect(() => {
     void load();
   }, [load]);
@@ -114,7 +130,12 @@ export default function ChatbotsPage() {
 
         {viewingSnippet && (
           <div className="mb-6">
-            <EmbedSnippet chatbot={viewingSnippet} />
+            <EmbedSnippet
+              chatbot={viewingSnippet}
+              onTokenUpdated={(publicToken) =>
+                patchPublicToken(viewingSnippet._id, publicToken)
+              }
+            />
           </div>
         )}
 
