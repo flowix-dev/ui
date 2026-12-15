@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Chatbot } from "@/lib/types";
 import { chatbotsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
 
 interface EmbedSnippetProps {
   chatbot: Chatbot;
@@ -11,6 +13,8 @@ interface EmbedSnippetProps {
 
 export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
   const { t } = useI18n();
+  const toast = useToast();
+  const confirm = useConfirm();
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
 
@@ -22,20 +26,26 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      alert(t("chatbots.embed.copyError"));
+      toast.error(t("chatbots.embed.copyError"));
     }
   };
 
   const handleRegenerate = async () => {
-    if (!confirm(t("chatbots.embed.confirmRegenerate"))) {
+    const confirmed = await confirm({
+      title: t("chatbots.embed.regenerateToken"),
+      message: t("chatbots.embed.confirmRegenerate"),
+      confirmLabel: t("common.actions.regenerate"),
+      variant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     setRegenerating(true);
     try {
       await chatbotsApi.regenerateToken(chatbot._id);
-      alert(t("chatbots.embed.regenerated"));
+      toast.success(t("chatbots.embed.regenerated"));
     } catch {
-      alert(t("chatbots.embed.regenerateError"));
+      toast.error(t("chatbots.embed.regenerateError"));
     } finally {
       setRegenerating(false);
     }

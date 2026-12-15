@@ -3,6 +3,7 @@
 import ListErrorState from "@/components/layout/ListErrorState";
 import { Chat } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
 import type { Language } from "@/lib/i18n/config";
 
 interface ChatSidebarProps {
@@ -48,6 +49,20 @@ export default function ChatSidebar({
   onRetry,
 }: ChatSidebarProps) {
   const { t, language } = useI18n();
+  const confirm = useConfirm();
+
+  const handleDelete = async (chatId: string): Promise<void> => {
+    const confirmed = await confirm({
+      title: t("chat.sidebar.deleteTitle"),
+      message: t("chat.sidebar.confirmDelete"),
+      confirmLabel: t("common.actions.delete"),
+      variant: "danger",
+    });
+    if (!confirmed) {
+      return;
+    }
+    onDelete(chatId);
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -96,9 +111,7 @@ export default function ChatSidebar({
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation();
-                      if (confirm(t("chat.sidebar.confirmDelete"))) {
-                        onDelete(chat._id);
-                      }
+                      void handleDelete(chat._id);
                     }}
                     className="relative z-10 ml-2 shrink-0 cursor-pointer rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 group-focus-within:opacity-100 hover:text-semantic-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     title={t("chat.sidebar.deleteTitle")}

@@ -39,6 +39,8 @@ import {
 } from "@/store/executionSlice";
 import { markWorkflowDirty, resetWorkflowDirty } from "@/store/workflowSlice";
 import { useUnsavedChangesGuard } from "@/lib/useUnsavedChangesGuard";
+import { useToast } from "@/components/feedback/ToastProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
 import {
   DESKTOP_MEDIA_QUERY,
   MOBILE_MEDIA_QUERY,
@@ -237,6 +239,7 @@ function CredentialsButton({
   onChange?: (v: string) => void;
 }) {
   const { t } = useI18n();
+  const toast = useToast();
   const [connected, setConnected] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -295,7 +298,7 @@ function CredentialsButton({
         if (runIdRef.current !== runId) return;
         stopPolling();
         setBusy(false);
-        alert(t("workflows.editor.popupBlocked"));
+        toast.info(t("workflows.editor.popupBlocked"));
       }, CREDENTIAL_POLL_TIMEOUT_MS);
       pollTimerRef.current = setInterval(() => {
         if (runIdRef.current !== runId) return;
@@ -313,7 +316,7 @@ function CredentialsButton({
             if (runIdRef.current !== runId) return;
             stopPolling();
             setBusy(false);
-            alert(
+            toast.error(
               error instanceof Error
                 ? error.message
                 : t("common.errors.generic"),
@@ -323,7 +326,7 @@ function CredentialsButton({
     } catch (error) {
       if (runIdRef.current !== runId) return;
       stopPolling();
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("common.errors.generic"),
       );
       setBusy(false);
@@ -892,6 +895,8 @@ function EditorInner({
 }: WorkflowEditorProps) {
   const router = useRouter();
   const { t, localized } = useI18n();
+  const toast = useToast();
+  const confirm = useConfirm();
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const reactFlowInstance = useReactFlow();
@@ -937,11 +942,33 @@ function EditorInner({
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const requestDeleteRef = useRef<(ids: string[]) => void>(() => undefined);
+  const deletePendingRef = useRef(false);
   const requestDeleteNode = useCallback((id: string): void => {
     requestDeleteRef.current([id]);
   }, []);
 
-  useUnsavedChangesGuard(dirty, t("workflows.editor.unsavedConfirm"));
+  const confirmUnsaved = useCallback(
+    (): Promise<boolean> =>
+      confirm({
+        title: t("workflows.editor.unsavedChanges"),
+        message: t("workflows.editor.unsavedConfirm"),
+        confirmLabel: t("common.feedback.leave"),
+        variant: "danger",
+      }),
+    [confirm, t],
+  );
+
+  const navigateTo = useCallback(
+    (href: string): void => {
+      router.push(href);
+    },
+    [router],
+  );
+
+  useUnsavedChangesGuard(dirty, {
+    confirm: confirmUnsaved,
+    navigate: navigateTo,
+  });
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
@@ -1016,7 +1043,13 @@ function EditorInner({
 
   const handleCancelExecution = async (): Promise<void> => {
     if (!currentExecution?._id || cancelling) return;
-    if (!window.confirm(t("workflows.editor.stopConfirm"))) return;
+    const confirmed = await confirm({
+      title: t("workflows.editor.stop"),
+      message: t("workflows.editor.stopConfirm"),
+      confirmLabel: t("common.actions.stop"),
+      variant: "danger",
+    });
+    if (!confirmed) return;
     setCancelling(true);
     setCancelError(null);
     try {
@@ -1222,7 +1255,10 @@ function EditorInner({
   const [edges, setEdges, onEdgesChange] = useEdgesState(rfEdges);
 
   const requestDeleteNodes = useCallback(
-    (ids: string[]): void => {
+    async (ids: string[]): Promise<void> => {
+      if (deletePendingRef.current) {
+        return;
+      }
       const requestedIds = new Set(ids);
       const targets = nodes.filter((node) => requestedIds.has(node.id));
       if (targets.length === 0) {
@@ -1231,57 +1267,87 @@ function EditorInner({
       const anyConfigured = targets.some((node) =>
         isNodeConfigured(node, edges, nodeInputs, nodeDefMap),
       );
-      if (anyConfigured) {
-        const message =
-          targets.length === 1
-            ? t("workflows.editor.confirmDeleteNode", {
-                name: targets[0].data.label as string,
-              })
-            : t("workflows.editor.confirmDeleteNodes", {
-                count: targets.length,
-              });
-        if (!window.confirm(message)) {
-          return;
+      deletePendingRef.current = true;
+      try {
+        if (anyConfigured) {
+          const single = targets.length === 1;
+          const label = targets[0].data.label as string;
+          const confirmed = await confirm(
+            single
+              ? {
+                  title: t("workflows.editor.deleteNode", { name: label }),
+                  message: t("workflows.editor.confirmDeleteNode", {
+                    name: label,
+                  }),
+                  confirmLabel: t("common.actions.delete"),
+                  variant: "danger",
+                }
+              : {
+                  title: t("workflows.editor.deleteNodesTitle"),
+                  message: t("workflows.editor.confirmDeleteNodes", {
+                    count: targets.length,
+                  }),
+                  confirmLabel: t("common.actions.delete"),
+                  variant: "danger",
+                },
+          );
+          if (!confirmed) {
+            return;
+          }
         }
-      }
-      const removedIds = new Set(targets.map((node) => node.id));
-      setNodes((current) => current.filter((node) => !removedIds.has(node.id)));
-      setEdges((current) =>
-        current.filter(
-          (edge) =>
-            !removedIds.has(edge.source) && !removedIds.has(edge.target),
-        ),
-      );
-      setNodeInputs((prev) => {
-        const next = { ...prev };
-        for (const id of removedIds) {
-          delete next[id];
-        }
-        return next;
-      });
-      setNodeFiles((prev) => {
-        const next = { ...prev };
-        for (const id of removedIds) {
-          delete next[id];
-        }
-        return next;
-      });
-      dispatch(markWorkflowDirty());
-      if (targets.length === 1) {
-        const node = targets[0];
-        setAnnouncement(
-          t("workflows.editor.nodeDeleted", {
-            name: node.data.label as string,
-            id: node.id,
-          }),
+        const removedIds = new Set(targets.map((node) => node.id));
+        setNodes((current) =>
+          current.filter((node) => !removedIds.has(node.id)),
         );
-      } else {
-        setAnnouncement(
-          t("workflows.editor.nodesDeleted", { count: targets.length }),
+        setEdges((current) =>
+          current.filter(
+            (edge) =>
+              !removedIds.has(edge.source) && !removedIds.has(edge.target),
+          ),
         );
+        setNodeInputs((prev) => {
+          const next = { ...prev };
+          for (const id of removedIds) {
+            delete next[id];
+          }
+          return next;
+        });
+        setNodeFiles((prev) => {
+          const next = { ...prev };
+          for (const id of removedIds) {
+            delete next[id];
+          }
+          return next;
+        });
+        dispatch(markWorkflowDirty());
+        if (targets.length === 1) {
+          const node = targets[0];
+          setAnnouncement(
+            t("workflows.editor.nodeDeleted", {
+              name: node.data.label as string,
+              id: node.id,
+            }),
+          );
+        } else {
+          setAnnouncement(
+            t("workflows.editor.nodesDeleted", { count: targets.length }),
+          );
+        }
+      } finally {
+        deletePendingRef.current = false;
       }
     },
-    [nodes, edges, nodeInputs, nodeDefMap, dispatch, t, setNodes, setEdges],
+    [
+      nodes,
+      edges,
+      nodeInputs,
+      nodeDefMap,
+      dispatch,
+      t,
+      setNodes,
+      setEdges,
+      confirm,
+    ],
   );
 
   useEffect(() => {
@@ -1306,7 +1372,7 @@ function EditorInner({
         .filter((node) => node.selected)
         .map((node) => node.id);
       if (selectedNodeIds.length > 0) {
-        requestDeleteNodes(selectedNodeIds);
+        void requestDeleteNodes(selectedNodeIds);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -1495,7 +1561,7 @@ function EditorInner({
         "input",
       );
       if (!isTypeCompatible(sourceType, targetType)) {
-        alert(
+        toast.error(
           t("workflows.editor.incompatibleTypes", {
             source: sourceType ?? "?",
             target: targetType ?? "?",
@@ -1522,7 +1588,7 @@ function EditorInner({
       });
       dispatch(markWorkflowDirty());
     },
-    [setEdges, getPortType, t, dispatch],
+    [setEdges, getPortType, t, dispatch, toast],
   );
 
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -1804,7 +1870,7 @@ function EditorInner({
           onSave(savedNodes, savedEdges);
           router.push(`/workflows/${childId}`);
         } catch (error) {
-          alert(
+          toast.error(
             error instanceof Error
               ? error.message
               : t("workflows.editor.childWorkflowError"),
@@ -1822,6 +1888,7 @@ function EditorInner({
       buildSavedState,
       onSave,
       t,
+      toast,
     ],
   );
 
@@ -1903,7 +1970,7 @@ function EditorInner({
                 );
                 const file = uploadNode ? nodeFiles[uploadNode.id] : undefined;
                 if (!file) {
-                  alert(t("workflows.editor.fileUploadRequired"));
+                  toast.info(t("workflows.editor.fileUploadRequired"));
                   return;
                 }
                 onRun(file, savedNodes, savedEdges);

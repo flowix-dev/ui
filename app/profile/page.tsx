@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import { connectPuter, getPuterUsername, isPuterConnected } from "@/lib/puter";
 
 const PUTER_BILLING_URL = "https://puter.com/dashboard#billing";
@@ -13,6 +14,7 @@ const PUTER_USAGE_URL = "https://puter.com/dashboard#usage";
 export default function ProfilePage() {
   const router = useRouter();
   const { t } = useI18n();
+  const toast = useToast();
   const [connected, setConnected] = useState(false);
   const [username, setUsername] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +38,7 @@ export default function ProfilePage() {
       setUsername(getPuterUsername());
       load();
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("profile.errors.connect"),
       );
     } finally {

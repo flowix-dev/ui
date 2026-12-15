@@ -8,6 +8,7 @@ import ThemeToggle from "@/components/theme/ThemeToggle";
 import LanguageToggle from "@/components/i18n/LanguageToggle";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
 import { logout } from "@/store/authSlice";
 
 const NAV_LINKS = [
@@ -25,10 +26,19 @@ export default function Navbar() {
   const { user } = useAppSelector((s) => s.auth);
   const { dirty } = useAppSelector((s) => s.workflow);
   const { t } = useI18n();
+  const confirm = useConfirm();
 
-  const handleLogout = async () => {
-    if (dirty && !window.confirm(t("workflows.editor.unsavedConfirm"))) {
-      return;
+  const handleLogout = async (): Promise<void> => {
+    if (dirty) {
+      const confirmed = await confirm({
+        title: t("workflows.editor.unsavedChanges"),
+        message: t("workflows.editor.unsavedConfirm"),
+        confirmLabel: t("common.feedback.leave"),
+        variant: "danger",
+      });
+      if (!confirmed) {
+        return;
+      }
     }
     await dispatch(logout());
     router.push("/login");

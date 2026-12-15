@@ -10,6 +10,7 @@ import { FlowixLogo } from "@/components/marketing/icons";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import LanguageToggle from "@/components/i18n/LanguageToggle";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 
 const inputClassName =
   "h-11 w-full rounded-md border border-hairline-strong bg-surface-card px-4 text-sm text-ink placeholder:text-muted-soft focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
@@ -19,6 +20,7 @@ export default function RegisterPage() {
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector((s) => s.auth);
   const { t } = useI18n();
+  const toast = useToast();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -43,7 +45,7 @@ export default function RegisterPage() {
       await connectPuter();
       router.push("/dashboard");
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("auth.errors.connectPuter"),
       );
     } finally {

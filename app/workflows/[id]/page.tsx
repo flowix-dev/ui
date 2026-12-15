@@ -7,6 +7,7 @@ import AuthGuard from "@/components/layout/AuthGuard";
 import WorkflowEditor from "@/components/workflow/WorkflowEditor";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
 import {
   clearCurrentWorkflow,
   fetchWorkflow,
@@ -26,6 +27,7 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { t } = useI18n();
+  const confirm = useConfirm();
   const saveRef = useRef<(() => void) | null>(null);
   const {
     currentWorkflow: wf,
@@ -118,18 +120,27 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
     );
   }
 
-  const confirmLeave = (): boolean =>
-    !dirty || window.confirm(t("workflows.editor.unsavedConfirm"));
+  const confirmLeave = async (): Promise<boolean> => {
+    if (!dirty) {
+      return true;
+    }
+    return confirm({
+      title: t("workflows.editor.unsavedChanges"),
+      message: t("workflows.editor.unsavedConfirm"),
+      confirmLabel: t("common.feedback.leave"),
+      variant: "danger",
+    });
+  };
 
-  const handleBackWorkflows = (): void => {
-    if (!confirmLeave()) {
+  const handleBackWorkflows = async (): Promise<void> => {
+    if (!(await confirmLeave())) {
       return;
     }
     router.push("/workflows");
   };
 
-  const handleBackParent = (): void => {
-    if (!confirmLeave()) {
+  const handleBackParent = async (): Promise<void> => {
+    if (!(await confirmLeave())) {
       return;
     }
     saveRef.current?.();

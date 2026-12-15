@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
   createChat,
-  deleteChat,
   discardStreaming,
   fetchChat,
   fetchChats,
@@ -15,6 +14,7 @@ import {
 import ChatSidebar from "./ChatSidebar";
 import ChatWindow from "./ChatWindow";
 import { useChatStreamSender } from "./useChatStreamSender";
+import { useChatDeletion } from "./useChatDeletion";
 
 export default function ChatLayout() {
   const dispatch = useAppDispatch();
@@ -78,9 +78,7 @@ export default function ChatLayout() {
     }
   };
 
-  const handleDeleteChat = (chatId: string) => {
-    dispatch(deleteChat(chatId));
-  };
+  const handleDeleteChat = useChatDeletion();
 
   const handleModelChange = (modelId: string) => {
     if (!currentChatId) {

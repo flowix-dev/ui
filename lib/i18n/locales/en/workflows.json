@@ -19,7 +19,9 @@
       "open": "Open",
       "openNamed": "Open {name}",
       "deleteNamed": "Delete {name}",
-      "confirmDelete": "Delete this workflow?"
+      "confirmDelete": "Delete this workflow?",
+      "deleteTitle": "Delete workflow",
+      "deleted": "Workflow deleted."
     },
     "page": {
       "loading": "Loading…",
@@ -62,6 +64,7 @@
       "addNode": "Add {name} node",
       "nodeAdded": "Node added: {name} (#{id})",
       "deleteNode": "Delete node {name}",
+      "deleteNodesTitle": "Delete nodes",
       "confirmDeleteNode": "Delete node \"{name}\"? Its settings and connections will be lost.",
       "confirmDeleteNodes": "Delete {count} nodes? Their settings and connections will be lost.",
       "nodeDeleted": "Node deleted: {name} (#{id})",
