@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Assistant, AssistantFile, ChatModel } from "@/lib/types";
 import { assistantsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import FieldError from "@/components/forms/FieldError";
 import RequiredFieldLabel from "@/components/forms/RequiredFieldLabel";
 
@@ -35,6 +36,7 @@ export default function AssistantForm({
   onCancel,
 }: AssistantFormProps) {
   const { t } = useI18n();
+  const toast = useToast();
   const [name, setName] = useState(initial?.name ?? "");
   const [systemPrompt, setSystemPrompt] = useState(initial?.systemPrompt ?? "");
   const [model, setModel] = useState(initial?.model ?? models[0]?.id ?? "");
@@ -103,7 +105,7 @@ export default function AssistantForm({
         onSave(data.assistant);
       }
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("assistants.form.saveError"),
       );
     } finally {
@@ -120,7 +122,7 @@ export default function AssistantForm({
       const { data } = await assistantsApi.uploadFile(initial._id, selected[0]);
       setFiles(data.assistant.files);
     } catch {
-      alert(t("assistants.form.uploadError"));
+      toast.error(t("assistants.form.uploadError"));
     } finally {
       setUploading(false);
     }
@@ -134,7 +136,7 @@ export default function AssistantForm({
       const { data } = await assistantsApi.deleteFile(initial._id, fileName);
       setFiles(data.assistant.files);
     } catch {
-      alert(t("assistants.form.deleteError"));
+      toast.error(t("assistants.form.deleteError"));
     }
   };
 

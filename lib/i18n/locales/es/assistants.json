@@ -11,6 +11,8 @@
       },
       "chat": "Chatear",
       "confirmDelete": "¿Eliminar \"{name}\"?",
+      "deleteTitle": "Eliminar asistente",
+      "deleted": "Asistente eliminado.",
       "deleteError": "No se pudo eliminar el asistente."
     },
     "form": {

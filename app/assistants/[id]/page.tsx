@@ -8,6 +8,7 @@ import EntityStatePanel from "@/components/layout/EntityStatePanel";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatWindow from "@/components/chat/ChatWindow";
 import { useChatStreamSender } from "@/components/chat/useChatStreamSender";
+import { useChatDeletion } from "@/components/chat/useChatDeletion";
 import { assistantsApi } from "@/lib/api";
 import { Assistant } from "@/lib/types";
 import { useEntityLoader } from "@/lib/useEntityLoader";
@@ -16,7 +17,6 @@ import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
   clearCurrentChat,
   createChat,
-  deleteChat,
   discardStreaming,
   fetchChat,
   fetchChats,
@@ -119,12 +119,7 @@ export default function AssistantChatPage() {
     }
   }, [assistantId, dispatch, entityStatus]);
 
-  const handleDeleteChat = useCallback(
-    (chatId: string) => {
-      dispatch(deleteChat(chatId));
-    },
-    [dispatch],
-  );
+  const handleDeleteChat = useChatDeletion();
 
   const handleSend = useCallback(
     async (content: string, fileIds: string[]) => {

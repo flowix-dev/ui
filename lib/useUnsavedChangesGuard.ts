@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+interface UnsavedChangesGuardOptions {
+  confirm: () => Promise<boolean>;
+  navigate: (href: string) => void;
+}
 
 function findNavigableLink(
   target: EventTarget | null,
@@ -27,7 +32,19 @@ function findNavigableLink(
   return anchor;
 }
 
-export function useUnsavedChangesGuard(dirty: boolean, message: string): void {
+export function useUnsavedChangesGuard(
+  dirty: boolean,
+  { confirm, navigate }: UnsavedChangesGuardOptions,
+): void {
+  const confirmRef = useRef(confirm);
+  const navigateRef = useRef(navigate);
+  const pendingRef = useRef(false);
+
+  useEffect(() => {
+    confirmRef.current = confirm;
+    navigateRef.current = navigate;
+  }, [confirm, navigate]);
+
   useEffect(() => {
     if (!dirty) {
       return;
@@ -54,15 +71,29 @@ export function useUnsavedChangesGuard(dirty: boolean, message: string): void {
       ) {
         return;
       }
-      if (!findNavigableLink(event.target)) {
+      const anchor = findNavigableLink(event.target);
+      if (!anchor) {
         return;
       }
-      if (!window.confirm(message)) {
-        event.preventDefault();
-        event.stopPropagation();
+      event.preventDefault();
+      event.stopPropagation();
+      if (pendingRef.current) {
+        return;
       }
+      pendingRef.current = true;
+      const href = `${anchor.pathname}${anchor.search}${anchor.hash}`;
+      const run = async (): Promise<void> => {
+        try {
+          if (await confirmRef.current()) {
+            navigateRef.current(href);
+          }
+        } finally {
+          pendingRef.current = false;
+        }
+      };
+      void run();
     };
     document.addEventListener("click", handleClick, true);
     return () => document.removeEventListener("click", handleClick, true);
-  }, [dirty, message]);
+  }, [dirty]);
 }

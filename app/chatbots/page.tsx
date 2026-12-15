@@ -9,11 +9,15 @@ import ChatbotForm from "@/components/chatbots/ChatbotForm";
 import EmbedSnippet from "@/components/chatbots/EmbedSnippet";
 import { chatbotsApi, modelApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import { Chatbot, ChatModel } from "@/lib/types";
 
 export default function ChatbotsPage() {
   const router = useRouter();
   const { t } = useI18n();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [chatbots, setChatbots] = useState<Chatbot[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,15 +49,22 @@ export default function ChatbotsPage() {
     void load();
   }, [load]);
 
-  const handleDelete = async (chatbot: Chatbot) => {
-    if (!confirm(t("chatbots.list.confirmDelete", { name: chatbot.name }))) {
+  const handleDelete = async (chatbot: Chatbot): Promise<void> => {
+    const confirmed = await confirm({
+      title: t("chatbots.list.deleteTitle"),
+      message: t("chatbots.list.confirmDelete", { name: chatbot.name }),
+      confirmLabel: t("common.actions.delete"),
+      variant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     try {
       await chatbotsApi.delete(chatbot._id);
+      toast.success(t("chatbots.list.deleted"));
       load();
     } catch {
-      alert(t("chatbots.list.deleteError"));
+      toast.error(t("chatbots.list.deleteError"));
     }
   };
 

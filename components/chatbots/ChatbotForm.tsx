@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chatbot, ChatModel } from "@/lib/types";
 import { chatbotsApi, nodeDefinitionsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import FieldError from "@/components/forms/FieldError";
 import RequiredFieldLabel from "@/components/forms/RequiredFieldLabel";
 
@@ -74,6 +75,7 @@ export default function ChatbotForm({
   onCancel,
 }: ChatbotFormProps) {
   const { t, localized } = useI18n();
+  const toast = useToast();
   const [name, setName] = useState(initial?.name ?? "");
   const [systemPrompt, setSystemPrompt] = useState(initial?.systemPrompt ?? "");
   const [model, setModel] = useState(initial?.model ?? models[0]?.id ?? "");
@@ -254,7 +256,7 @@ export default function ChatbotForm({
       const { data } = await chatbotsApi.uploadFile(initial._id, file);
       setFiles(data.chatbot.files);
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("chatbots.form.uploadError"),
       );
     } finally {
@@ -269,7 +271,7 @@ export default function ChatbotForm({
       const { data } = await chatbotsApi.deleteFile(initial._id, fileName);
       setFiles(data.chatbot.files);
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("chatbots.form.deleteError"),
       );
     }
@@ -318,7 +320,7 @@ export default function ChatbotForm({
         onSave(data.chatbot);
       }
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error ? error.message : t("chatbots.form.saveError"),
       );
     } finally {

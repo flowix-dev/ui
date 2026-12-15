@@ -33,6 +33,10 @@
       "regenerate": "Regenerate",
       "regenerating": "Regenerating…"
     },
+    "feedback": {
+      "dismiss": "Dismiss notification",
+      "leave": "Leave"
+    },
     "status": {
       "pending": "Pending",
       "running": "Running",

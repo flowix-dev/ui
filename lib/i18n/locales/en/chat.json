@@ -5,6 +5,7 @@
       "empty": "You don't have any chats yet",
       "confirmDelete": "Delete this chat?",
       "deleteTitle": "Delete chat",
+      "deleted": "Chat deleted.",
       "deleteNamed": "Delete chat {title}",
       "now": "Just now",
       "minutesAgo": "{minutes} min ago",

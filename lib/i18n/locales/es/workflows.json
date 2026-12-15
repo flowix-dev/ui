@@ -19,7 +19,9 @@
       "open": "Abrir",
       "openNamed": "Abrir {name}",
       "deleteNamed": "Eliminar {name}",
-      "confirmDelete": "¿Eliminar este workflow?"
+      "confirmDelete": "¿Eliminar este workflow?",
+      "deleteTitle": "Eliminar workflow",
+      "deleted": "Workflow eliminado."
     },
     "page": {
       "loading": "Cargando…",
@@ -62,6 +64,7 @@
       "addNode": "Agregar nodo {name}",
       "nodeAdded": "Nodo agregado: {name} (#{id})",
       "deleteNode": "Eliminar nodo {name}",
+      "deleteNodesTitle": "Eliminar nodos",
       "confirmDeleteNode": "¿Eliminar el nodo \"{name}\"? Se perderán su configuración y conexiones.",
       "confirmDeleteNodes": "¿Eliminar {count} nodos? Se perderán su configuración y conexiones.",
       "nodeDeleted": "Nodo eliminado: {name} (#{id})",

@@ -8,11 +8,15 @@ import ListErrorState from "@/components/layout/ListErrorState";
 import AssistantForm from "@/components/assistants/AssistantForm";
 import { assistantsApi, modelApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import { Assistant, ChatModel } from "@/lib/types";
 
 export default function AssistantsPage() {
   const router = useRouter();
   const { t } = useI18n();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [assistants, setAssistants] = useState<Assistant[]>([]);
   const [models, setModels] = useState<ChatModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,17 +47,22 @@ export default function AssistantsPage() {
     void load();
   }, [load]);
 
-  const handleDelete = async (assistant: Assistant) => {
-    if (
-      !confirm(t("assistants.list.confirmDelete", { name: assistant.name }))
-    ) {
+  const handleDelete = async (assistant: Assistant): Promise<void> => {
+    const confirmed = await confirm({
+      title: t("assistants.list.deleteTitle"),
+      message: t("assistants.list.confirmDelete", { name: assistant.name }),
+      confirmLabel: t("common.actions.delete"),
+      variant: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     try {
       await assistantsApi.delete(assistant._id);
+      toast.success(t("assistants.list.deleted"));
       load();
     } catch {
-      alert(t("assistants.list.deleteError"));
+      toast.error(t("assistants.list.deleteError"));
     }
   };
 

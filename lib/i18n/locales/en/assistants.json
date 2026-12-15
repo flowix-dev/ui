@@ -11,6 +11,8 @@
       },
       "chat": "Chat",
       "confirmDelete": "Delete \"{name}\"?",
+      "deleteTitle": "Delete assistant",
+      "deleted": "Assistant deleted.",
       "deleteError": "Could not delete the assistant."
     },
     "form": {

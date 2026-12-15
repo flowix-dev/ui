@@ -8,6 +8,8 @@ import AuthGuard from "@/components/layout/AuthGuard";
 import ListErrorState from "@/components/layout/ListErrorState";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useConfirm } from "@/components/feedback/ConfirmProvider";
+import { useToast } from "@/components/feedback/ToastProvider";
 import {
   fetchWorkflows,
   createWorkflow,
@@ -19,6 +21,8 @@ export default function WorkflowsPage() {
   const dispatch = useAppDispatch();
   const { workflows, loading, error } = useAppSelector((s) => s.workflow);
   const { t, language } = useI18n();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
 
@@ -33,6 +37,24 @@ export default function WorkflowsPage() {
       setShowCreate(false);
       setNewName("");
       router.push(`/workflows/${result.payload._id}`);
+    }
+  };
+
+  const handleDelete = async (id: string): Promise<void> => {
+    const confirmed = await confirm({
+      title: t("workflows.list.deleteTitle"),
+      message: t("workflows.list.confirmDelete"),
+      confirmLabel: t("common.actions.delete"),
+      variant: "danger",
+    });
+    if (!confirmed) {
+      return;
+    }
+    const result = await dispatch(deleteWorkflow(id));
+    if (deleteWorkflow.fulfilled.match(result)) {
+      toast.success(t("workflows.list.deleted"));
+    } else {
+      toast.error(t("common.errors.delete"));
     }
   };
 
@@ -148,9 +170,7 @@ export default function WorkflowsPage() {
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation();
-                      if (confirm(t("workflows.list.confirmDelete"))) {
-                        dispatch(deleteWorkflow(wf._id));
-                      }
+                      void handleDelete(wf._id);
                     }}
                     aria-label={t("workflows.list.deleteNamed", {
                       name: wf.name,
