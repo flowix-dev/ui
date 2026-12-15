@@ -138,11 +138,11 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
 
   return (
     <AuthGuard>
-      <div className="flex flex-col h-screen">
+      <div className="flex h-dvh flex-col pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:h-screen md:pb-0">
         <Navbar />
         <div className="flex-1 flex flex-col min-h-0">
           <div className="bg-surface-card shrink-0 border-b border-hairline-strong px-6 py-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <button
                 onClick={handleBackWorkflows}
                 className="text-sm text-link hover:underline cursor-pointer"
@@ -157,7 +157,9 @@ function WorkflowEditorScreen({ workflowId }: { workflowId: string }) {
                   {t("workflows.page.backParent")}
                 </button>
               )}
-              <h1 className="text-display text-lg text-ink">{wf.name}</h1>
+              <h1 className="min-w-0 break-words text-display text-lg text-ink">
+                {wf.name}
+              </h1>
             </div>
           </div>
           <WorkflowEditor

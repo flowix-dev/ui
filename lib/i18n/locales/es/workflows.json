@@ -44,6 +44,9 @@
     },
     "editor": {
       "nodes": "Nodos",
+      "closePalette": "Cerrar paleta de nodos",
+      "closeExecution": "Cerrar panel de ejecución",
+      "closeAssistant": "Cerrar panel del asistente",
       "searchNodes": "Buscar nodos…",
       "noNodes": "No se encontraron nodos",
       "save": "Guardar",

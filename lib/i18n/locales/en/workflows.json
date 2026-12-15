@@ -44,6 +44,9 @@
     },
     "editor": {
       "nodes": "Nodes",
+      "closePalette": "Close node palette",
+      "closeExecution": "Close execution panel",
+      "closeAssistant": "Close assistant panel",
       "searchNodes": "Search nodes…",
       "noNodes": "No nodes found",
       "save": "Save",

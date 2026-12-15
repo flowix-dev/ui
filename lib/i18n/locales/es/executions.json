@@ -5,6 +5,7 @@
       "loading": "Cargando…",
       "empty": "No hay ejecuciones todavía.",
       "table": {
+        "caption": "Ejecuciones",
         "workflow": "Workflow",
         "status": "Estado",
         "start": "Inicio",

@@ -10,6 +10,7 @@ import { getApiServerMessage } from "@/lib/apiError";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import ChatLiveRegion from "@/components/chat/ChatLiveRegion";
 import { useChatLiveRegion } from "@/components/chat/useChatLiveRegion";
+import EditorDrawer from "./EditorDrawer";
 
 interface Message {
   _id: string;
@@ -277,15 +278,27 @@ export default function WorkflowChat({
   if (!open) return null;
 
   return (
-    <div className="flex h-full min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l border-hairline-strong bg-canvas-soft">
+    <EditorDrawer
+      side="right"
+      desktop="inline"
+      labelledBy="workflow-chat-title"
+      onClose={onClose}
+      panelClassName="min-h-0 w-80 max-w-[90%] shrink-0 overflow-hidden bg-canvas-soft md:h-full"
+    >
       <ChatLiveRegion text={liveMessage} />
       <div className="flex items-center justify-between border-b border-hairline-strong px-4 py-2">
-        <h3 className="text-display text-sm font-semibold text-ink">
+        <h3
+          id="workflow-chat-title"
+          className="text-display text-sm font-semibold text-ink"
+        >
           {t("workflows.chat.title")}
         </h3>
         <button
+          type="button"
           onClick={onClose}
-          className="cursor-pointer text-muted transition hover:text-ink"
+          aria-label={t("workflows.editor.closeAssistant")}
+          title={t("workflows.editor.closeAssistant")}
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition hover:bg-surface-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:h-auto md:w-auto md:hover:bg-transparent"
         >
           <svg
             viewBox="0 0 24 24"
@@ -398,7 +411,7 @@ export default function WorkflowChat({
           )}
         </div>
       </div>
-    </div>
+    </EditorDrawer>
   );
 }
 
