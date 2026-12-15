@@ -11,6 +11,8 @@ import {
   selectChat,
   setChatModel,
 } from "@/store/chatSlice";
+import { store } from "@/store";
+import { useChatUrl } from "@/lib/useChatUrl";
 import ChatSidebar from "./ChatSidebar";
 import ChatWindow from "./ChatWindow";
 import { useChatStreamSender } from "./useChatStreamSender";
@@ -39,25 +41,15 @@ export default function ChatLayout() {
     () => chats.filter((chat) => !chat.assistantId && !chat.chatbotId),
     [chats],
   );
+  const generalChatIds = useMemo(
+    () => generalChats.map((chat) => chat._id),
+    [generalChats],
+  );
 
   const { liveMessage, handleSend, handleStop } = useChatStreamSender({
     chatId: currentChatId,
     appendOptimisticUserMessage: true,
   });
-
-  useEffect(() => {
-    dispatch(fetchChats());
-    dispatch(fetchModels());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (loading || currentChatId || generalChats.length === 0) {
-      return;
-    }
-    const first = generalChats[0];
-    dispatch(selectChat(first._id));
-    dispatch(fetchChat(first._id));
-  }, [loading, currentChatId, generalChats, dispatch]);
 
   const handleSelectChat = (chatId: string) => {
     if (chatId !== currentChatId) {
@@ -67,6 +59,30 @@ export default function ChatLayout() {
     dispatch(fetchChat(chatId));
     setMobileSidebarOpen(false);
   };
+
+  useChatUrl({
+    currentChatId,
+    chatIds: generalChatIds,
+    enabled: !loading && generalChats.length > 0,
+    onSelect: handleSelectChat,
+  });
+
+  useEffect(() => {
+    dispatch(fetchChats());
+    dispatch(fetchModels());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (loading || generalChats.length === 0) {
+      return;
+    }
+    if (store.getState().chat.currentChatId) {
+      return;
+    }
+    const first = generalChats[0];
+    dispatch(selectChat(first._id));
+    dispatch(fetchChat(first._id));
+  }, [loading, generalChats, dispatch]);
 
   const handleCreateChat = async () => {
     const defaultModel = models[0]?.id;

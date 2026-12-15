@@ -14,6 +14,8 @@ import { Chatbot } from "@/lib/types";
 import { useEntityLoader } from "@/lib/useEntityLoader";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { useChatUrl } from "@/lib/useChatUrl";
+import { store } from "@/store";
 import {
   clearCurrentChat,
   createChat,
@@ -79,21 +81,10 @@ export default function ChatbotChatPage() {
     () => chats.filter((chat) => chat.chatbotId === chatbotId),
     [chats, chatbotId],
   );
-
-  useEffect(() => {
-    if (entityStatus !== "ready" || chatbotChats.length === 0) {
-      return;
-    }
-    if (
-      currentChatId &&
-      chatbotChats.some((chat) => chat._id === currentChatId)
-    ) {
-      return;
-    }
-    const first = chatbotChats[0];
-    dispatch(selectChat(first._id));
-    dispatch(fetchChat(first._id));
-  }, [chatbotChats, currentChatId, dispatch, entityStatus]);
+  const chatbotChatIds = useMemo(
+    () => chatbotChats.map((chat) => chat._id),
+    [chatbotChats],
+  );
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
@@ -106,6 +97,29 @@ export default function ChatbotChatPage() {
     },
     [currentChatId, dispatch],
   );
+
+  useChatUrl({
+    currentChatId,
+    chatIds: chatbotChatIds,
+    enabled: entityStatus === "ready" && !loading && chatbotChats.length > 0,
+    onSelect: handleSelectChat,
+  });
+
+  useEffect(() => {
+    if (entityStatus !== "ready" || chatbotChats.length === 0) {
+      return;
+    }
+    const activeChatId = store.getState().chat.currentChatId;
+    if (
+      activeChatId &&
+      chatbotChats.some((chat) => chat._id === activeChatId)
+    ) {
+      return;
+    }
+    const first = chatbotChats[0];
+    dispatch(selectChat(first._id));
+    dispatch(fetchChat(first._id));
+  }, [chatbotChats, dispatch, entityStatus]);
 
   const handleCreateChat = useCallback(async () => {
     if (entityStatus !== "ready") {
