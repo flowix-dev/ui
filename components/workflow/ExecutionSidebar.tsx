@@ -168,7 +168,7 @@ export default function ExecutionSidebar({
       desktop="inline"
       labelledBy="execution-sidebar-title"
       onClose={onClose}
-      panelClassName="w-72 max-w-[85vw] shrink-0 bg-surface-card"
+      panelClassName="w-72 max-w-[85%] shrink-0 bg-surface-card"
     >
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
         <h3
@@ -182,7 +182,7 @@ export default function ExecutionSidebar({
           onClick={onClose}
           aria-label={t("workflows.editor.closeExecution")}
           title={t("workflows.editor.closeExecution")}
-          className="cursor-pointer text-lg leading-none text-muted hover:text-ink"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-lg leading-none text-muted transition hover:bg-surface-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:h-auto md:w-auto md:hover:bg-transparent"
         >
           &times;
         </button>

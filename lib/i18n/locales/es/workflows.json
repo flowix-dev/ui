@@ -44,7 +44,6 @@
     },
     "editor": {
       "nodes": "Nodos",
-      "palette": "Nodos",
       "closePalette": "Cerrar paleta de nodos",
       "closeExecution": "Cerrar panel de ejecución",
       "closeAssistant": "Cerrar panel del asistente",

@@ -283,7 +283,7 @@ export default function WorkflowChat({
       desktop="inline"
       labelledBy="workflow-chat-title"
       onClose={onClose}
-      panelClassName="min-h-0 w-80 max-w-[90vw] shrink-0 overflow-hidden bg-canvas-soft md:h-full"
+      panelClassName="min-h-0 w-80 max-w-[90%] shrink-0 overflow-hidden bg-canvas-soft md:h-full"
     >
       <ChatLiveRegion text={liveMessage} />
       <div className="flex items-center justify-between border-b border-hairline-strong px-4 py-2">
@@ -298,7 +298,7 @@ export default function WorkflowChat({
           onClick={onClose}
           aria-label={t("workflows.editor.closeAssistant")}
           title={t("workflows.editor.closeAssistant")}
-          className="cursor-pointer text-muted transition hover:text-ink"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition hover:bg-surface-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:h-auto md:w-auto md:hover:bg-transparent"
         >
           <svg
             viewBox="0 0 24 24"

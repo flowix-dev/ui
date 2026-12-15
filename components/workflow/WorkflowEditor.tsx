@@ -956,6 +956,19 @@ function EditorInner({
     };
   }, []);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const handleChange = (event: MediaQueryListEvent): void => {
+      if (event.matches && execSidebarOpen) {
+        setChatOpen(false);
+      }
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, [execSidebarOpen]);
+
   const openPalette = useCallback((): void => {
     setPaletteOpen(true);
   }, []);
@@ -1836,7 +1849,7 @@ function EditorInner({
           desktop="hidden"
           labelledBy="node-palette-title"
           onClose={closePalette}
-          panelClassName="w-60 max-w-[85vw] bg-canvas-soft"
+          panelClassName="w-60 max-w-[85%] bg-canvas-soft"
         >
           <NodePalette
             titleId="node-palette-title"
@@ -1865,7 +1878,7 @@ function EditorInner({
             aria-expanded={paletteOpen}
             className="btn-secondary md:hidden"
           >
-            {t("workflows.editor.palette")}
+            {t("workflows.editor.nodes")}
           </button>
           <button
             onClick={handleSave}
@@ -1942,7 +1955,7 @@ function EditorInner({
           >
             {t("workflows.editor.assistant")}
           </button>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center gap-3">
             <SaveStatusBar
               status={saveStatus}
               error={saveError}
