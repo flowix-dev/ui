@@ -51,6 +51,13 @@ function parseSseBuffer(buffer: string): {
   return { events, rest };
 }
 
+function isAbortError(error: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) {
+    return true;
+  }
+  return error instanceof Error && error.name === "AbortError";
+}
+
 async function fetchStream(
   chatId: string,
   content: string,
@@ -78,8 +85,14 @@ async function fetchStream(
         {},
         { withCredentials: true },
       );
+      if (signal?.aborted) {
+        return response;
+      }
       return fetch(`${API_BASE_URL}/chats/${chatId}/messages`, init);
     } catch {
+      if (signal?.aborted) {
+        return response;
+      }
       if (typeof window !== "undefined") {
         window.location.href = "/login";
       }
@@ -100,6 +113,9 @@ export async function streamChatMessage(
   try {
     response = await fetchStream(chatId, content, fileIds, signal);
   } catch (error) {
+    if (isAbortError(error, signal)) {
+      return;
+    }
     handlers.onError?.(
       error instanceof Error
         ? error.message
@@ -108,11 +124,22 @@ export async function streamChatMessage(
     return;
   }
 
+  if (signal?.aborted) {
+    return;
+  }
+
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as {
       message?: string;
     } | null;
+    if (signal?.aborted) {
+      return;
+    }
     handlers.onError?.(body?.message ?? "Failed to send message");
+    return;
+  }
+
+  if (signal?.aborted) {
     return;
   }
 
@@ -131,10 +158,16 @@ export async function streamChatMessage(
       if (done) {
         break;
       }
+      if (signal?.aborted) {
+        return;
+      }
       buffer += decoder.decode(value, { stream: true });
       const { events, rest } = parseSseBuffer(buffer);
       buffer = rest;
       for (const entry of events) {
+        if (signal?.aborted) {
+          return;
+        }
         switch (entry.event) {
           case "message.started":
             handlers.onUserMessage?.(
@@ -168,6 +201,10 @@ export async function streamChatMessage(
       }
     }
 
+    if (signal?.aborted) {
+      return;
+    }
+
     const { events } = parseSseBuffer(buffer);
     for (const entry of events) {
       if (entry.event === "message.completed") {
@@ -177,6 +214,9 @@ export async function streamChatMessage(
       }
     }
   } catch (error) {
+    if (isAbortError(error, signal)) {
+      return;
+    }
     handlers.onError?.(
       error instanceof Error
         ? error.message

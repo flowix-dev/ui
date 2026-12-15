@@ -32,6 +32,13 @@ const initialState: ChatState = {
   chatsError: null,
 };
 
+function clearStreamingState(state: ChatState): void {
+  state.sending = false;
+  state.streaming = false;
+  state.streamingText = "";
+  state.streamingToolCalls = [];
+}
+
 export const fetchChats = createAsyncThunk("chat/fetchChats", async () => {
   const response = await chatApi.list();
   return response.data.chats as Chat[];
@@ -172,6 +179,9 @@ const chatSlice = createSlice({
       state.streamingText = "";
       state.streamingToolCalls = [];
     },
+    discardStreaming(state) {
+      clearStreamingState(state);
+    },
     clearError(state) {
       state.error = null;
     },
@@ -195,16 +205,23 @@ const chatSlice = createSlice({
         state.currentChatId = action.payload.chat._id;
         state.currentChat = action.payload.chat;
         state.messages = action.payload.messages;
-        state.sending = false;
-        state.streaming = false;
-        state.streamingText = "";
-        state.streamingToolCalls = [];
+        clearStreamingState(state);
+      })
+      .addCase(fetchChat.rejected, (state, action) => {
+        if (state.currentChatId !== action.meta.arg) {
+          return;
+        }
+        clearStreamingState(state);
+        state.currentChat =
+          state.chats.find((chat) => chat._id === action.meta.arg) ?? null;
+        state.messages = [];
       })
       .addCase(createChat.fulfilled, (state, action) => {
         state.chats = [action.payload, ...state.chats];
         state.currentChatId = action.payload._id;
         state.currentChat = action.payload;
         state.messages = [];
+        clearStreamingState(state);
       })
       .addCase(deleteChat.fulfilled, (state, action) => {
         state.chats = state.chats.filter((chat) => chat._id !== action.payload);
@@ -239,6 +256,7 @@ export const {
   streamToolEnd,
   streamComplete,
   finishStreaming,
+  discardStreaming,
   streamError,
   clearError,
 } = chatSlice.actions;

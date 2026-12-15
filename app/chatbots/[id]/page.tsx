@@ -4,31 +4,25 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import AuthGuard from "@/components/layout/AuthGuard";
+import EntityStatePanel from "@/components/layout/EntityStatePanel";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatWindow from "@/components/chat/ChatWindow";
+import { useChatStreamSender } from "@/components/chat/useChatStreamSender";
 import { chatbotsApi } from "@/lib/api";
 import { Chatbot } from "@/lib/types";
+import { useEntityLoader } from "@/lib/useEntityLoader";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import {
-  beginStream,
   clearCurrentChat,
-  clearError,
   createChat,
   deleteChat,
+  discardStreaming,
   fetchChat,
   fetchChats,
   fetchModels,
-  finishStreaming,
   selectChat,
-  streamComplete,
-  streamDelta,
-  streamError,
-  streamToolEnd,
-  streamToolStart,
-  streamUserMessage,
 } from "@/store/chatSlice";
-import { streamChatMessage } from "@/lib/chatStream";
 
 export default function ChatbotChatPage() {
   const params = useParams();
@@ -37,8 +31,19 @@ export default function ChatbotChatPage() {
   const { t } = useI18n();
   const chatbotId = params.id as string;
 
-  const [chatbot, setChatbot] = useState<Chatbot | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const loadChatbot = useCallback(
+    (id: string) =>
+      chatbotsApi.get(id).then(({ data }) => data.chatbot as Chatbot),
+    [],
+  );
+  const {
+    entity: chatbot,
+    status: entityStatus,
+    error: entityError,
+    retry: reloadEntity,
+  } = useEntityLoader(chatbotId, loadChatbot);
 
   const {
     chats,
@@ -55,16 +60,15 @@ export default function ChatbotChatPage() {
     chatsError,
   } = useAppSelector((s) => s.chat);
 
-  useEffect(() => {
-    dispatch(clearCurrentChat());
-  }, [dispatch]);
+  const {
+    liveMessage,
+    handleSend: sendMessage,
+    handleStop,
+  } = useChatStreamSender({ chatId: currentChatId });
 
   useEffect(() => {
-    chatbotsApi
-      .get(chatbotId)
-      .then(({ data }) => setChatbot(data.chatbot))
-      .catch(() => {});
-  }, [chatbotId]);
+    dispatch(clearCurrentChat());
+  }, [chatbotId, dispatch]);
 
   useEffect(() => {
     dispatch(fetchChats());
@@ -77,7 +81,7 @@ export default function ChatbotChatPage() {
   );
 
   useEffect(() => {
-    if (chatbotChats.length === 0) {
+    if (entityStatus !== "ready" || chatbotChats.length === 0) {
       return;
     }
     if (
@@ -89,24 +93,31 @@ export default function ChatbotChatPage() {
     const first = chatbotChats[0];
     dispatch(selectChat(first._id));
     dispatch(fetchChat(first._id));
-  }, [chatbotChats, currentChatId, dispatch]);
+  }, [chatbotChats, currentChatId, dispatch, entityStatus]);
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
+      if (chatId !== currentChatId) {
+        dispatch(discardStreaming());
+      }
       dispatch(selectChat(chatId));
       dispatch(fetchChat(chatId));
       setMobileSidebarOpen(false);
     },
-    [dispatch],
+    [currentChatId, dispatch],
   );
 
   const handleCreateChat = useCallback(async () => {
+    if (entityStatus !== "ready") {
+      return;
+    }
     const result = await dispatch(createChat({ chatbotId }));
     if (createChat.fulfilled.match(result)) {
+      dispatch(discardStreaming());
       dispatch(fetchChat(result.payload._id));
       setMobileSidebarOpen(false);
     }
-  }, [chatbotId, dispatch]);
+  }, [chatbotId, dispatch, entityStatus]);
 
   const handleDeleteChat = useCallback(
     (chatId: string) => {
@@ -117,25 +128,12 @@ export default function ChatbotChatPage() {
 
   const handleSend = useCallback(
     async (content: string, fileIds: string[]) => {
-      if (!currentChatId) {
+      if (entityStatus !== "ready") {
         return;
       }
-      dispatch(clearError());
-      dispatch(beginStream());
-      try {
-        await streamChatMessage(currentChatId, content, fileIds, {
-          onUserMessage: (message) => dispatch(streamUserMessage(message)),
-          onDelta: (text) => dispatch(streamDelta(text)),
-          onToolStart: (toolCall) => dispatch(streamToolStart(toolCall)),
-          onToolEnd: (toolCall) => dispatch(streamToolEnd(toolCall)),
-          onComplete: (message) => dispatch(streamComplete(message)),
-          onError: (message) => dispatch(streamError(message)),
-        });
-      } finally {
-        dispatch(finishStreaming());
-      }
+      await sendMessage(content, fileIds);
     },
-    [currentChatId, dispatch],
+    [entityStatus, sendMessage],
   );
 
   const sidebar = (
@@ -166,64 +164,81 @@ export default function ChatbotChatPage() {
           <h1 className="truncate text-display text-base text-ink">
             {chatbot?.name ?? t("chatbots.detail.fallbackName")}
           </h1>
-          <button
-            onClick={() => setMobileSidebarOpen((v) => !v)}
-            className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-body hover:bg-surface-strong md:hidden"
-            title={t("chatbots.detail.chatsList")}
-            aria-label={t("chatbots.detail.chatsList")}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="h-5 w-5"
+          {entityStatus === "ready" && (
+            <button
+              onClick={() => setMobileSidebarOpen((v) => !v)}
+              className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-body hover:bg-surface-strong md:hidden"
+              title={t("chatbots.detail.chatsList")}
+              aria-label={t("chatbots.detail.chatsList")}
             >
-              <path d="M4 6h16" />
-              <path d="M4 12h16" />
-              <path d="M4 18h16" />
-            </svg>
-          </button>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
+                <path d="M4 6h16" />
+                <path d="M4 12h16" />
+                <path d="M4 18h16" />
+              </svg>
+            </button>
+          )}
         </header>
 
-        <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-64 shrink-0 border-r border-hairline-strong bg-canvas-soft md:block">
-            {sidebar}
-          </aside>
+        {entityStatus === "ready" ? (
+          <div className="flex min-h-0 flex-1">
+            <aside className="hidden w-64 shrink-0 border-r border-hairline-strong bg-canvas-soft md:block">
+              {sidebar}
+            </aside>
 
-          {mobileSidebarOpen && (
-            <div
-              className="fixed inset-0 z-40 bg-black/40 md:hidden"
-              onClick={() => setMobileSidebarOpen(false)}
-            >
+            {mobileSidebarOpen && (
               <div
-                className="absolute left-0 top-0 h-full w-72 bg-canvas shadow-xl"
-                onClick={(event) => event.stopPropagation()}
+                className="fixed inset-0 z-40 bg-black/40 md:hidden"
+                onClick={() => setMobileSidebarOpen(false)}
               >
-                {sidebar}
+                <div
+                  className="absolute left-0 top-0 h-full w-72 bg-canvas shadow-xl"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  {sidebar}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <main className="min-w-0 flex-1">
-            <ChatWindow
-              chat={currentChat}
-              messages={messages}
-              models={models}
-              sending={sending}
-              streaming={streaming}
-              streamingText={streamingText}
-              streamingToolCalls={streamingToolCalls}
-              error={error}
-              hideModelSelector
-              onSend={handleSend}
-              onModelChange={() => {}}
-              onOpenSidebar={() => setMobileSidebarOpen(true)}
-              onCreate={handleCreateChat}
-            />
-          </main>
-        </div>
+            <main className="min-w-0 flex-1">
+              <ChatWindow
+                chat={currentChat}
+                messages={messages}
+                models={models}
+                sending={sending}
+                streaming={streaming}
+                streamingText={streamingText}
+                streamingToolCalls={streamingToolCalls}
+                error={error}
+                liveMessage={liveMessage}
+                disabled={entityStatus !== "ready"}
+                hideModelSelector
+                onSend={handleSend}
+                onStop={handleStop}
+                onModelChange={() => {}}
+                onOpenSidebar={() => setMobileSidebarOpen(true)}
+                onCreate={handleCreateChat}
+              />
+            </main>
+          </div>
+        ) : (
+          <EntityStatePanel
+            status={entityStatus}
+            notFoundMessage={t("chatbots.detail.notFound")}
+            loadErrorMessage={t("chatbots.detail.loadError")}
+            serverMessage={entityError}
+            backLabel={t("chatbots.detail.back")}
+            backHref="/chatbots"
+            onRetry={reloadEntity}
+          />
+        )}
       </div>
     </AuthGuard>
   );

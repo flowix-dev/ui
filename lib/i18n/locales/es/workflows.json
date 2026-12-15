@@ -94,7 +94,8 @@
       "empty": "Pedile al asistente que cree o modifique tu workflow",
       "placeholder": "Describí lo que querés hacer...",
       "args": "Args:",
-      "output": "Output:"
+      "output": "Output:",
+      "error": "No se pudo obtener una respuesta."
     }
   }
 }

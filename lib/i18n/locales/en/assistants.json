@@ -33,7 +33,9 @@
     },
     "detail": {
       "back": "← Assistants",
-      "fallback": "Assistant"
+      "fallback": "Assistant",
+      "notFound": "Assistant not found",
+      "loadError": "Could not load the assistant."
     }
   }
 }

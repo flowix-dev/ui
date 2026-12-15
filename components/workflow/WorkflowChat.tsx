@@ -6,7 +6,10 @@ import {
   type WorkflowChatToolCall,
 } from "@/lib/workflowChatStream";
 import api from "@/lib/api";
+import { getApiServerMessage } from "@/lib/apiError";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import ChatLiveRegion from "@/components/chat/ChatLiveRegion";
+import { useChatLiveRegion } from "@/components/chat/useChatLiveRegion";
 
 interface Message {
   _id: string;
@@ -39,9 +42,21 @@ export default function WorkflowChat({
   const [streamingToolCalls, setStreamingToolCalls] = useState<
     WorkflowChatToolCall[]
   >([]);
+  const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
+  const {
+    text: liveMessage,
+    announce: announceLive,
+    pushStreamingText,
+    reset: resetLive,
+  } = useChatLiveRegion();
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -52,15 +67,43 @@ export default function WorkflowChat({
   }, [messages, streamingText, scrollToBottom]);
 
   useEffect(() => {
-    if (open) {
-      api
-        .get(`/workflow-chat/${workflowId}`)
-        .then(({ data }) => {
-          setMessages(data.messages ?? []);
-        })
-        .catch(() => {});
-      setTimeout(() => inputRef.current?.focus(), 100);
+    if (!open) {
+      return;
     }
+    let cancelled = false;
+    api
+      .get(`/workflow-chat/${workflowId}`)
+      .then(({ data }) => {
+        if (!cancelled) {
+          setError(null);
+          setMessages((prev) => {
+            const serverMessages = (data.messages ?? []) as Message[];
+            const localOnly = prev.filter((message) => {
+              if (message._id.startsWith("temp-")) {
+                return !serverMessages.some(
+                  (serverMessage) =>
+                    serverMessage.role === "user" &&
+                    serverMessage.content === message.content,
+                );
+              }
+              return message._id.startsWith("stopped-");
+            });
+            return [...serverMessages, ...localOnly];
+          });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(
+            getApiServerMessage(err) ?? tRef.current("workflows.chat.error"),
+          );
+        }
+      });
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => {
+      cancelled = true;
+      clearTimeout(focusTimer);
+    };
   }, [open, workflowId]);
 
   const handleSend = useCallback(() => {
@@ -69,8 +112,12 @@ export default function WorkflowChat({
 
     setInput("");
     setSending(true);
+    setError(null);
     setStreamingText("");
     setStreamingToolCalls([]);
+    announceLive(t("chat.live.responding"));
+    let accumulated = "";
+    let completed = false;
 
     const userMessage: Message = {
       _id: `temp-${Date.now()}`,
@@ -84,9 +131,13 @@ export default function WorkflowChat({
       text,
       (event) => {
         switch (event.type) {
-          case "content.delta":
-            setStreamingText((prev) => prev + (event.data.delta as string));
+          case "content.delta": {
+            const delta = event.data.delta as string;
+            accumulated += delta;
+            setStreamingText((prev) => prev + delta);
+            pushStreamingText(accumulated);
             break;
+          }
           case "tool.started":
             setStreamingToolCalls((prev) => [
               ...prev,
@@ -116,6 +167,7 @@ export default function WorkflowChat({
             );
             break;
           case "message.completed":
+            completed = true;
             setMessages((prev) => [
               ...prev,
               {
@@ -129,9 +181,15 @@ export default function WorkflowChat({
             setStreamingText("");
             setStreamingToolCalls([]);
             setSending(false);
+            cancelRef.current = null;
+            announceLive(t("chat.live.complete"));
             break;
           case "done":
+            if (!completed) {
+              announceLive(t("chat.live.complete"));
+            }
             setSending(false);
+            cancelRef.current = null;
             break;
           case "workflow.switched": {
             const newId = event.data.workflowId as string;
@@ -145,11 +203,51 @@ export default function WorkflowChat({
           }
         }
       },
-      () => {
+      (streamError: Error) => {
+        cancelRef.current = null;
+        resetLive();
+        setStreamingText("");
+        setStreamingToolCalls([]);
         setSending(false);
+        setError(streamError.message || t("workflows.chat.error"));
       },
     );
-  }, [input, sending, workflowId, onWorkflowSwitched, onWorkflowUpdated]);
+  }, [
+    announceLive,
+    input,
+    onWorkflowSwitched,
+    onWorkflowUpdated,
+    pushStreamingText,
+    resetLive,
+    sending,
+    t,
+    workflowId,
+  ]);
+
+  const handleStop = useCallback((): void => {
+    if (!sending || !cancelRef.current) {
+      return;
+    }
+    const cancel = cancelRef.current;
+    cancelRef.current = null;
+    cancel();
+    if (streamingText.trim() || streamingToolCalls.length > 0) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          _id: `stopped-${Date.now()}`,
+          role: "assistant",
+          content: streamingText,
+          toolCalls: streamingToolCalls,
+        },
+      ]);
+    }
+    setStreamingText("");
+    setStreamingToolCalls([]);
+    setSending(false);
+    setError(null);
+    announceLive(t("chat.live.stopped"));
+  }, [announceLive, sending, streamingText, streamingToolCalls, t]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -161,10 +259,26 @@ export default function WorkflowChat({
     [handleSend],
   );
 
+  const stopRef = useRef(handleStop);
+
+  useEffect(() => {
+    stopRef.current = handleStop;
+  }, [handleStop]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    return () => {
+      stopRef.current();
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
     <div className="flex h-full min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l border-hairline-strong bg-canvas-soft">
+      <ChatLiveRegion text={liveMessage} />
       <div className="flex items-center justify-between border-b border-hairline-strong px-4 py-2">
         <h3 className="text-display text-sm font-semibold text-ink">
           {t("workflows.chat.title")}
@@ -184,6 +298,15 @@ export default function WorkflowChat({
           </svg>
         </button>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="border-b border-hairline-strong bg-semantic-error/10 px-4 py-2 text-sm text-semantic-error"
+        >
+          {error}
+        </div>
+      )}
 
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 scroll-smooth">
         {messages.length === 0 && !sending && (
@@ -251,13 +374,28 @@ export default function WorkflowChat({
             rows={2}
             className="flex-1 resize-none rounded-md border border-hairline-strong bg-surface-card px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
-          <button
-            onClick={handleSend}
-            disabled={!input.trim() || sending}
-            className="btn-primary cursor-pointer self-end disabled:opacity-50"
-          >
-            {t("common.actions.send")}
-          </button>
+          {sending ? (
+            <button
+              type="button"
+              onClick={handleStop}
+              className="btn-primary cursor-pointer self-end"
+              title={t("common.actions.stop")}
+              aria-label={t("common.actions.stop")}
+            >
+              {t("common.actions.stop")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={!input.trim()}
+              className="btn-primary cursor-pointer self-end disabled:opacity-50"
+              title={t("common.actions.send")}
+              aria-label={t("common.actions.send")}
+            >
+              {t("common.actions.send")}
+            </button>
+          )}
         </div>
       </div>
     </div>

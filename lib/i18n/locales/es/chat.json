@@ -24,7 +24,16 @@
       "hint": "Enter para enviar · Shift+Enter para nueva línea"
     },
     "files": {
-      "upload": "Subir archivos"
+      "upload": "Subir archivos",
+      "uploadError": "No se pudo subir el archivo.",
+      "invalidType": "Tipo de archivo no compatible: {name}",
+      "tooLarge": "El archivo es demasiado grande (máx. {max} MB): {name}",
+      "uploadFailed": "No se pudo subir {name}: {reason}"
+    },
+    "live": {
+      "responding": "El asistente está respondiendo",
+      "complete": "Respuesta completa",
+      "stopped": "Respuesta detenida"
     },
     "tool": {
       "arguments": "Argumentos",
