@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ReactElement } from "react";
 import { Chatbot } from "@/lib/types";
 import { chatbotsApi } from "@/lib/api";
@@ -19,6 +19,19 @@ interface RegeneratedToken {
   token: string;
 }
 
+const CONFIGURED_API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "") ?? "";
+
+const subscribeToOrigin = (): (() => void) => () => undefined;
+
+function getOriginApiBase(): string {
+  return `${window.location.origin}/api`;
+}
+
+function getServerApiBase(): null {
+  return null;
+}
+
 export default function EmbedSnippet({
   chatbot,
   onTokenUpdated,
@@ -29,6 +42,11 @@ export default function EmbedSnippet({
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [regenerated, setRegenerated] = useState<RegeneratedToken | null>(null);
+  const originApiBase = useSyncExternalStore<string | null>(
+    subscribeToOrigin,
+    getOriginApiBase,
+    getServerApiBase,
+  );
 
   const publicToken =
     regenerated &&
@@ -36,10 +54,15 @@ export default function EmbedSnippet({
     regenerated.sourceToken === chatbot.publicToken
       ? regenerated.token
       : chatbot.publicToken;
-
-  const snippet = `<script src="${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api"}/chatbots/${chatbot._id}/embed.js" data-token="${publicToken}" data-chatbot="${chatbot._id}" async></script>`;
+  const apiBase = CONFIGURED_API_BASE || originApiBase;
+  const snippet = apiBase
+    ? `<script src="${apiBase}/chatbots/${chatbot._id}/embed.js" data-token="${publicToken}" data-chatbot="${chatbot._id}" async></script>`
+    : null;
 
   const copy = async () => {
+    if (!snippet) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(snippet);
       setCopied(true);
@@ -82,14 +105,20 @@ export default function EmbedSnippet({
         <h3 className="text-display text-sm font-semibold text-ink">
           {t("chatbots.embed.title")}
         </h3>
-        <button onClick={copy} className="btn-secondary">
+        <button
+          onClick={copy}
+          disabled={!snippet}
+          className="btn-secondary disabled:opacity-50"
+        >
           {copied ? t("common.actions.copied") : t("common.actions.copy")}
         </button>
       </div>
 
-      <pre className="max-h-40 overflow-y-auto rounded-md bg-surface-dark p-3 text-xs text-on-dark">
-        <code>{snippet}</code>
-      </pre>
+      {snippet && (
+        <pre className="max-h-40 overflow-y-auto rounded-md bg-surface-dark p-3 text-xs text-on-dark">
+          <code>{snippet}</code>
+        </pre>
+      )}
 
       <p className="mt-3 text-xs text-muted">
         {t("chatbots.embed.instructionsBefore")}{" "}
