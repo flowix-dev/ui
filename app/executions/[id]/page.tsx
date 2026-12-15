@@ -14,14 +14,14 @@ export default function ExecutionDetailPage() {
   const params = useParams();
   const dispatch = useAppDispatch();
   const { t, language } = useI18n();
-  const { currentExecution, loading, error, errorStatus, failed } =
+  const { currentExecution, loading, error, errorStatus, failedExecutionId } =
     useAppSelector((s) => s.execution);
   const executionId = typeof params.id === "string" ? params.id : "";
   const exec =
     currentExecution !== null && currentExecution._id === executionId
       ? currentExecution
       : null;
-  const hasFailed = failed || error !== null || errorStatus !== null;
+  const hasFailed = failedExecutionId === executionId;
 
   useEffect(() => {
     if (executionId) {
@@ -50,7 +50,7 @@ export default function ExecutionDetailPage() {
 
   if (loading || hasFailed || !exec) {
     const panelStatus: "loading" | "notFound" | "error" =
-      !executionId || errorStatus === 404
+      !executionId || (hasFailed && errorStatus === 404)
         ? "notFound"
         : hasFailed
           ? "error"
@@ -64,7 +64,7 @@ export default function ExecutionDetailPage() {
               status={panelStatus}
               notFoundMessage={t("executions.detail.notFound")}
               loadErrorMessage={t("executions.detail.loadError")}
-              serverMessage={error}
+              serverMessage={hasFailed ? error : null}
               backLabel={t("executions.detail.back")}
               backHref="/executions"
               onRetry={() => {
