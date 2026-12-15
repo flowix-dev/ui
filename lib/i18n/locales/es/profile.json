@@ -5,6 +5,7 @@
     "connected": "Conectado",
     "notConnected": "No conectado",
     "description": "Los modelos de IA se pagan con tu cuenta de Puter (cada usuario cubre su propio consumo).",
+    "descriptionWhenDisconnected": "Conectá tu cuenta de Puter para poder usar los asistentes y el chat con modelos.",
     "user": "Usuario",
     "recharge": "Recargar créditos",
     "usage": "Ver consumo",

@@ -119,7 +119,7 @@ export async function streamChatMessage(
     handlers.onError?.(
       error instanceof Error
         ? error.message
-        : "No se pudo conectar con el servidor",
+        : translate("chat.errors.connectionLost"),
     );
     return;
   }
@@ -135,7 +135,7 @@ export async function streamChatMessage(
     if (signal?.aborted) {
       return;
     }
-    handlers.onError?.(body?.message ?? "Failed to send message");
+    handlers.onError?.(body?.message ?? translate("chat.errors.sendFailed"));
     return;
   }
 
@@ -144,7 +144,7 @@ export async function streamChatMessage(
   }
 
   if (!response.body) {
-    handlers.onError?.("Empty response");
+    handlers.onError?.(translate("chat.errors.emptyResponse"));
     return;
   }
 
@@ -220,7 +220,7 @@ export async function streamChatMessage(
     handlers.onError?.(
       error instanceof Error
         ? error.message
-        : translate("common.errors.connectionLost"),
+        : translate("chat.errors.connectionLost"),
     );
   } finally {
     reader.releaseLock();
