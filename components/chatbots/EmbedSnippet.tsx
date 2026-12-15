@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactElement } from "react";
 import { Chatbot } from "@/lib/types";
 import { chatbotsApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -9,16 +10,34 @@ import { useConfirm } from "@/components/feedback/ConfirmProvider";
 
 interface EmbedSnippetProps {
   chatbot: Chatbot;
+  onTokenUpdated: (publicToken: string) => void;
 }
 
-export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
+interface RegeneratedToken {
+  chatbotId: string;
+  sourceToken: string;
+  token: string;
+}
+
+export default function EmbedSnippet({
+  chatbot,
+  onTokenUpdated,
+}: EmbedSnippetProps): ReactElement {
   const { t } = useI18n();
   const toast = useToast();
   const confirm = useConfirm();
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
+  const [regenerated, setRegenerated] = useState<RegeneratedToken | null>(null);
 
-  const snippet = `<script src="${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api"}/chatbots/${chatbot._id}/embed.js" data-token="${chatbot.publicToken}" data-chatbot="${chatbot._id}" async></script>`;
+  const publicToken =
+    regenerated &&
+    regenerated.chatbotId === chatbot._id &&
+    regenerated.sourceToken === chatbot.publicToken
+      ? regenerated.token
+      : chatbot.publicToken;
+
+  const snippet = `<script src="${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api"}/chatbots/${chatbot._id}/embed.js" data-token="${publicToken}" data-chatbot="${chatbot._id}" async></script>`;
 
   const copy = async () => {
     try {
@@ -42,7 +61,13 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
     }
     setRegenerating(true);
     try {
-      await chatbotsApi.regenerateToken(chatbot._id);
+      const { data } = await chatbotsApi.regenerateToken(chatbot._id);
+      setRegenerated({
+        chatbotId: chatbot._id,
+        sourceToken: chatbot.publicToken,
+        token: data.publicToken,
+      });
+      onTokenUpdated(data.publicToken);
       toast.success(t("chatbots.embed.regenerated"));
     } catch {
       toast.error(t("chatbots.embed.regenerateError"));
@@ -76,7 +101,7 @@ export default function EmbedSnippet({ chatbot }: EmbedSnippetProps) {
         <span className="text-xs text-muted">
           {t("chatbots.embed.publicToken")}{" "}
           <code className="rounded bg-surface-strong px-1 font-mono">
-            {chatbot.publicToken.slice(0, 12)}…
+            {publicToken.slice(0, 12)}…
           </code>
         </span>
         <button

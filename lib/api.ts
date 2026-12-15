@@ -223,7 +223,9 @@ export const chatbotsApi = {
   ) => api.patch(`/chatbots/${chatbotId}`, data),
   delete: (chatbotId: string) => api.delete(`/chatbots/${chatbotId}`),
   regenerateToken: (chatbotId: string) =>
-    api.post(`/chatbots/${chatbotId}/regenerate-token`),
+    api.post<{ publicToken: string }>(
+      `/chatbots/${chatbotId}/regenerate-token`,
+    ),
   uploadFile: (chatbotId: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
