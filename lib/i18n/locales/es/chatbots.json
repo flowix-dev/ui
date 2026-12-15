@@ -73,7 +73,9 @@
     "detail": {
       "back": "← Chatbots",
       "fallbackName": "Chatbot",
-      "chatsList": "Lista de chats"
+      "chatsList": "Lista de chats",
+      "notFound": "Chatbot no encontrado",
+      "loadError": "No se pudo cargar el chatbot."
     }
   }
 }

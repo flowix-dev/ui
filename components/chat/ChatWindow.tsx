@@ -4,6 +4,7 @@ import { Chat, ChatMessage, ChatModel, ToolCall } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import MessageList from "./MessageList";
 import ChatComposer from "./ChatComposer";
+import ChatLiveRegion from "./ChatLiveRegion";
 import ModelSelector from "./ModelSelector";
 
 interface ChatWindowProps {
@@ -15,8 +16,11 @@ interface ChatWindowProps {
   streamingText: string;
   streamingToolCalls: ToolCall[];
   error: string | null;
+  liveMessage: string;
+  disabled?: boolean;
   hideModelSelector?: boolean;
   onSend: (content: string, fileIds: string[]) => void;
+  onStop: () => void;
   onModelChange: (modelId: string) => void;
   onOpenSidebar: () => void;
   onCreate: () => void;
@@ -31,8 +35,11 @@ export default function ChatWindow({
   streamingText,
   streamingToolCalls,
   error,
+  liveMessage,
+  disabled = false,
   hideModelSelector = false,
   onSend,
+  onStop,
   onModelChange,
   onOpenSidebar,
   onCreate,
@@ -41,6 +48,7 @@ export default function ChatWindow({
 
   return (
     <div className="flex h-full flex-col">
+      <ChatLiveRegion text={liveMessage} />
       <header className="flex items-center justify-between gap-3 border-b border-hairline-strong bg-canvas px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -87,14 +95,22 @@ export default function ChatWindow({
             {t("chat.empty.createChat")}
           </h2>
           <p className="max-w-sm text-sm text-muted">{t("chat.empty.body")}</p>
-          <button type="button" onClick={onCreate} className="btn-primary">
+          <button
+            type="button"
+            onClick={onCreate}
+            disabled={disabled}
+            className="btn-primary disabled:opacity-40"
+          >
             {t("chat.sidebar.newChat")}
           </button>
         </div>
       ) : (
         <>
           {error && (
-            <div className="mx-4 mt-3 rounded-lg bg-semantic-error/10 px-3 py-2 text-sm text-semantic-error">
+            <div
+              role="alert"
+              className="mx-4 mt-3 rounded-lg bg-semantic-error/10 px-3 py-2 text-sm text-semantic-error"
+            >
               {error}
             </div>
           )}
@@ -108,8 +124,10 @@ export default function ChatWindow({
 
           <ChatComposer
             chatId={chat?._id ?? ""}
-            disabled={!chat || sending}
+            disabled={!chat || disabled}
+            streaming={sending}
             onSend={onSend}
+            onStop={onStop}
           />
         </>
       )}

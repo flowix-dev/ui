@@ -94,7 +94,8 @@
       "empty": "Ask the assistant to create or modify your workflow",
       "placeholder": "Describe what you want to do...",
       "args": "Args:",
-      "output": "Output:"
+      "output": "Output:",
+      "error": "Could not get a response."
     }
   }
 }

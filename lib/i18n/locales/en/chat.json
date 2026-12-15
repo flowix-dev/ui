@@ -24,7 +24,16 @@
       "hint": "Enter to send · Shift+Enter for a new line"
     },
     "files": {
-      "upload": "Upload files"
+      "upload": "Upload files",
+      "uploadError": "Could not upload the file.",
+      "invalidType": "Unsupported file type: {name}",
+      "tooLarge": "File too large (max {max} MB): {name}",
+      "uploadFailed": "Could not upload {name}: {reason}"
+    },
+    "live": {
+      "responding": "Assistant is responding",
+      "complete": "Response complete",
+      "stopped": "Response stopped"
     },
     "tool": {
       "arguments": "Arguments",

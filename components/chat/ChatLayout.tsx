@@ -3,27 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
-  beginStream,
-  clearError,
   createChat,
   deleteChat,
   fetchChat,
   fetchChats,
   fetchModels,
-  finishStreaming,
   selectChat,
   setChatModel,
-  streamComplete,
-  streamDelta,
-  streamError,
-  streamToolEnd,
-  streamToolStart,
-  streamUserMessage,
 } from "@/store/chatSlice";
-import { streamChatMessage } from "@/lib/chatStream";
-import { ChatMessage } from "@/lib/types";
 import ChatSidebar from "./ChatSidebar";
 import ChatWindow from "./ChatWindow";
+import { useChatStreamSender } from "./useChatStreamSender";
 
 export default function ChatLayout() {
   const dispatch = useAppDispatch();
@@ -48,6 +38,11 @@ export default function ChatLayout() {
     () => chats.filter((chat) => !chat.assistantId && !chat.chatbotId),
     [chats],
   );
+
+  const { liveMessage, handleSend, handleStop } = useChatStreamSender({
+    chatId: currentChatId,
+    appendOptimisticUserMessage: true,
+  });
 
   useEffect(() => {
     dispatch(fetchChats());
@@ -87,40 +82,6 @@ export default function ChatLayout() {
       return;
     }
     dispatch(setChatModel({ chatId: currentChatId, model: modelId }));
-  };
-
-  const handleSend = async (content: string, fileIds: string[]) => {
-    if (!currentChatId) {
-      return;
-    }
-    dispatch(clearError());
-
-    const tempUserMessage: ChatMessage = {
-      _id: `temp-${Date.now()}`,
-      chatId: currentChatId,
-      authorId: "",
-      role: "user",
-      content,
-      attachments: [],
-      toolCalls: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    dispatch(streamUserMessage(tempUserMessage));
-
-    dispatch(beginStream());
-    try {
-      await streamChatMessage(currentChatId, content, fileIds, {
-        onUserMessage: (message) => dispatch(streamUserMessage(message)),
-        onDelta: (text) => dispatch(streamDelta(text)),
-        onToolStart: (toolCall) => dispatch(streamToolStart(toolCall)),
-        onToolEnd: (toolCall) => dispatch(streamToolEnd(toolCall)),
-        onComplete: (message) => dispatch(streamComplete(message)),
-        onError: (message) => dispatch(streamError(message)),
-      });
-    } finally {
-      dispatch(finishStreaming());
-    }
   };
 
   const sidebar = (
@@ -166,7 +127,9 @@ export default function ChatLayout() {
           streamingText={streamingText}
           streamingToolCalls={streamingToolCalls}
           error={error}
+          liveMessage={liveMessage}
           onSend={handleSend}
+          onStop={handleStop}
           onModelChange={handleModelChange}
           onOpenSidebar={() => setMobileSidebarOpen(true)}
           onCreate={handleCreateChat}
