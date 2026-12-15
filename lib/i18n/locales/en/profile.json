@@ -5,6 +5,7 @@
     "connected": "Connected",
     "notConnected": "Not connected",
     "description": "AI models are paid with your Puter account (each user covers their own usage).",
+    "descriptionWhenDisconnected": "Connect your Puter account to use assistants and chat with models.",
     "user": "User",
     "recharge": "Top up credits",
     "usage": "View usage",

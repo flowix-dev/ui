@@ -43,6 +43,11 @@
     },
     "model": {
       "label": "Model"
+    },
+    "errors": {
+      "connectionLost": "Could not connect to the server",
+      "sendFailed": "Failed to send message",
+      "emptyResponse": "Empty response"
     }
   }
 }

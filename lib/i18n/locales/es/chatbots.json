@@ -12,8 +12,8 @@
       "deleteError": "No se pudo eliminar el chatbot.",
       "widgetColor": "Color del widget",
       "toolsCount": {
-        "one": "{count} tool",
-        "other": "{count} tools"
+        "one": "{count} herramienta",
+        "other": "{count} herramientas"
       },
       "filesCount": {
         "one": "{count} archivo",

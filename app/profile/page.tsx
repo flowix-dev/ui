@@ -87,8 +87,7 @@ export default function ProfilePage() {
             </div>
           ) : (
             <p className="mt-4 text-sm text-body">
-              Conectá tu cuenta de Puter para poder usar los asistentes y el
-              chat con modelos.
+              {t("profile.descriptionWhenDisconnected")}
             </p>
           )}
 

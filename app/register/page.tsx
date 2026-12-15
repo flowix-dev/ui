@@ -163,7 +163,7 @@ export default function RegisterPage() {
                     htmlFor="register-email"
                     className="mb-1 block text-sm font-medium text-ink"
                   >
-                    Email
+                    {t("auth.login.email")}
                   </label>
                   <input
                     id="register-email"
