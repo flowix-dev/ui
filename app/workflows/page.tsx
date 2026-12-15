@@ -14,12 +14,15 @@ import {
   fetchWorkflows,
   createWorkflow,
   deleteWorkflow,
+  clearCreateError,
 } from "@/store/workflowSlice";
 
 export default function WorkflowsPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { workflows, loading, error } = useAppSelector((s) => s.workflow);
+  const { workflows, loading, error, creating, createError } = useAppSelector(
+    (s) => s.workflow,
+  );
   const { t, language } = useI18n();
   const confirm = useConfirm();
   const toast = useToast();
@@ -30,9 +33,23 @@ export default function WorkflowsPage() {
     dispatch(fetchWorkflows());
   }, [dispatch]);
 
+  const openCreate = (): void => {
+    setShowCreate(true);
+    dispatch(clearCreateError());
+  };
+
+  const closeCreate = (): void => {
+    setShowCreate(false);
+    setNewName("");
+    dispatch(clearCreateError());
+  };
+
   const handleCreate = async (): Promise<void> => {
-    if (!newName.trim()) return;
-    const result = await dispatch(createWorkflow({ name: newName.trim() }));
+    const trimmedName = newName.trim();
+    if (creating || !trimmedName) {
+      return;
+    }
+    const result = await dispatch(createWorkflow({ name: trimmedName }));
     if (createWorkflow.fulfilled.match(result)) {
       setShowCreate(false);
       setNewName("");
@@ -69,34 +86,55 @@ export default function WorkflowsPage() {
             </h1>
             <div className="mt-3 w-16 flow-line" aria-hidden="true" />
           </div>
-          <button onClick={() => setShowCreate(true)} className="btn-primary">
+          <button
+            onClick={openCreate}
+            disabled={creating}
+            className="btn-primary disabled:opacity-50"
+          >
             {t("workflows.list.new")}
           </button>
         </div>
 
         {showCreate && (
-          <div className="mb-6 flex gap-3 rounded-lg border border-hairline-strong bg-surface-card p-4 shadow-soft">
-            <input
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-              placeholder={t("workflows.list.namePlaceholder")}
-              className="flex-1 rounded-md border border-hairline-strong bg-canvas-soft px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              autoFocus
-            />
-            <button onClick={handleCreate} className="btn-primary">
-              {t("common.actions.create")}
-            </button>
-            <button
-              onClick={() => {
-                setShowCreate(false);
-                setNewName("");
-              }}
-              className="px-4 py-2 text-sm text-muted hover:text-ink cursor-pointer"
-            >
-              {t("common.actions.cancel")}
-            </button>
+          <div className="mb-6">
+            <div className="flex gap-3 rounded-lg border border-hairline-strong bg-surface-card p-4 shadow-soft">
+              <input
+                type="text"
+                value={newName}
+                disabled={creating}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    void handleCreate();
+                  }
+                }}
+                placeholder={t("workflows.list.namePlaceholder")}
+                className="flex-1 rounded-md border border-hairline-strong bg-canvas-soft px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+                autoFocus
+              />
+              <button
+                onClick={() => void handleCreate()}
+                disabled={creating}
+                aria-busy={creating}
+                className="btn-primary disabled:opacity-50"
+              >
+                {creating
+                  ? t("workflows.list.creating")
+                  : t("common.actions.create")}
+              </button>
+              <button
+                onClick={closeCreate}
+                disabled={creating}
+                className="px-4 py-2 text-sm text-muted hover:text-ink cursor-pointer disabled:opacity-50"
+              >
+                {t("common.actions.cancel")}
+              </button>
+            </div>
+            {createError && (
+              <p role="alert" className="mt-2 text-sm text-semantic-error">
+                {t("workflows.list.createError")}
+              </p>
+            )}
           </div>
         )}
 
@@ -111,7 +149,7 @@ export default function WorkflowsPage() {
             <p className="mb-4 text-sm text-body">
               {t("workflows.list.empty")}
             </p>
-            <button onClick={() => setShowCreate(true)} className="btn-primary">
+            <button onClick={openCreate} className="btn-primary">
               {t("workflows.list.emptyCta")}
             </button>
           </div>

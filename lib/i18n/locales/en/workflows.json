@@ -21,7 +21,9 @@
       "deleteNamed": "Delete {name}",
       "confirmDelete": "Delete this workflow?",
       "deleteTitle": "Delete workflow",
-      "deleted": "Workflow deleted."
+      "deleted": "Workflow deleted.",
+      "creating": "Creating…",
+      "createError": "Could not create the workflow."
     },
     "page": {
       "loading": "Loading…",
