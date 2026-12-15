@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
   createChat,
   deleteChat,
+  discardStreaming,
   fetchChat,
   fetchChats,
   fetchModels,
@@ -59,6 +60,9 @@ export default function ChatLayout() {
   }, [loading, currentChatId, generalChats, dispatch]);
 
   const handleSelectChat = (chatId: string) => {
+    if (chatId !== currentChatId) {
+      dispatch(discardStreaming());
+    }
     dispatch(selectChat(chatId));
     dispatch(fetchChat(chatId));
     setMobileSidebarOpen(false);
@@ -68,6 +72,7 @@ export default function ChatLayout() {
     const defaultModel = models[0]?.id;
     const result = await dispatch(createChat({ model: defaultModel }));
     if (createChat.fulfilled.match(result)) {
+      dispatch(discardStreaming());
       dispatch(fetchChat(result.payload._id));
       setMobileSidebarOpen(false);
     }

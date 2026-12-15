@@ -17,6 +17,7 @@ import {
   clearCurrentChat,
   createChat,
   deleteChat,
+  discardStreaming,
   fetchChat,
   fetchChats,
   fetchModels,
@@ -96,11 +97,14 @@ export default function AssistantChatPage() {
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
+      if (chatId !== currentChatId) {
+        dispatch(discardStreaming());
+      }
       dispatch(selectChat(chatId));
       dispatch(fetchChat(chatId));
       setMobileSidebarOpen(false);
     },
-    [dispatch],
+    [currentChatId, dispatch],
   );
 
   const handleCreateChat = useCallback(async () => {
@@ -109,6 +113,7 @@ export default function AssistantChatPage() {
     }
     const result = await dispatch(createChat({ assistantId }));
     if (createChat.fulfilled.match(result)) {
+      dispatch(discardStreaming());
       dispatch(fetchChat(result.payload._id));
       setMobileSidebarOpen(false);
     }

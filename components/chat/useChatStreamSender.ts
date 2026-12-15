@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useAppDispatch } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { streamChatMessage } from "@/lib/chatStream";
@@ -8,6 +8,7 @@ import { ChatMessage } from "@/lib/types";
 import {
   beginStream,
   clearError,
+  discardStreaming,
   finishStreaming,
   streamComplete,
   streamDelta,
@@ -17,6 +18,9 @@ import {
   streamUserMessage,
 } from "@/store/chatSlice";
 import { useChatLiveRegion } from "./useChatLiveRegion";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface UseChatStreamSenderOptions {
   chatId: string | null;
@@ -52,17 +56,18 @@ export function useChatStreamSender({
     reset: resetLive,
   } = useChatLiveRegion();
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     chatIdRef.current = chatId;
     return () => {
       const send = activeSendRef.current;
       activeSendRef.current = null;
       if (send) {
         send.controller.abort();
+        dispatch(discardStreaming());
       }
       resetLive();
     };
-  }, [chatId, resetLive]);
+  }, [chatId, dispatch, resetLive]);
 
   const handleStop = useCallback((): void => {
     const send = activeSendRef.current;
@@ -176,6 +181,8 @@ export function useChatStreamSender({
         if (shouldFinish) {
           clearPending();
           dispatch(finishStreaming());
+        } else if (!isCurrentChat && activeSendRef.current === null) {
+          dispatch(discardStreaming());
         }
       }
     },
