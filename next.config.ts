@@ -45,6 +45,15 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   devIndicators: false,
   skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      {
+        source: "/login",
+        destination: "/signin",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

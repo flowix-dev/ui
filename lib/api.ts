@@ -18,7 +18,7 @@ const AUTH_NO_REFRESH_ENDPOINTS = [
   "/auth/refresh",
 ];
 
-const PUBLIC_PATHNAMES = new Set(["/", "/login", "/register"]);
+const PUBLIC_PATHNAMES = new Set(["/", "/signin", "/register"]);
 
 let refreshPromise: Promise<void> | null = null;
 
@@ -45,7 +45,7 @@ const redirectToLogin = (): void => {
   if (PUBLIC_PATHNAMES.has(window.location.pathname)) {
     return;
   }
-  window.location.href = "/login";
+  window.location.href = "/signin";
 };
 
 api.interceptors.response.use(

@@ -43,7 +43,7 @@ export default function Navbar() {
       }
     }
     await dispatch(logout());
-    router.push("/login");
+    router.push("/signin");
   };
 
   return (

@@ -94,7 +94,7 @@ async function fetchStream(
         return response;
       }
       if (typeof window !== "undefined") {
-        window.location.href = "/login";
+        window.location.href = "/signin";
       }
     }
   }

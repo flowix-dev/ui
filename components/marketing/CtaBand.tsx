@@ -20,7 +20,7 @@ export default function CtaBand() {
           <Link href="/register" className="btn-primary">
             {t("marketing.cta.primary")}
           </Link>
-          <Link href="/login" className="btn-secondary">
+          <Link href="/signin" className="btn-secondary">
             {t("marketing.cta.secondary")}
           </Link>
         </div>
