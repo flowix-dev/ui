@@ -10,7 +10,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (initialized && !isAuthenticated) {
-      router.replace("/login");
+      router.replace("/signin");
     }
   }, [initialized, isAuthenticated, router]);
 

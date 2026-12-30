@@ -54,7 +54,7 @@ export function proxy(request: NextRequest): NextResponse {
   const isUnauthenticatedProtected =
     isProtectedPath(request.nextUrl.pathname) && !hasSessionCookie(request);
   const response = isUnauthenticatedProtected
-    ? NextResponse.redirect(new URL("/login", request.url), 307)
+    ? NextResponse.redirect(new URL("/signin", request.url), 307)
     : NextResponse.next({ request: { headers } });
   response.headers.set("content-security-policy", csp);
 

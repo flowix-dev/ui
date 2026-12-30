@@ -44,7 +44,7 @@ export default function MarketingNavbar() {
           <LanguageToggle />
           <ThemeToggle />
           <Link
-            href="/login"
+            href="/signin"
             className="text-sm font-medium text-ink transition hover:text-link"
           >
             {t("marketing.nav.login")}
@@ -97,7 +97,7 @@ export default function MarketingNavbar() {
                 <LanguageToggle />
                 <ThemeToggle />
               </div>
-              <Link href="/login" className="text-sm font-medium text-ink">
+              <Link href="/signin" className="text-sm font-medium text-ink">
                 {t("marketing.nav.login")}
               </Link>
               <Link href="/register" className="btn-primary justify-center">

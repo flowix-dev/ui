@@ -208,7 +208,7 @@ export default function RegisterPage() {
 
               <p className="mt-6 text-center text-sm text-body">
                 {t("auth.register.haveAccount")}{" "}
-                <Link href="/login" className="text-link hover:underline">
+                <Link href="/signin" className="text-link hover:underline">
                   {t("auth.register.loginLink")}
                 </Link>
               </p>
